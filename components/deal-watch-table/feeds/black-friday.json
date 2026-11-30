@@ -10,6 +10,13 @@
       "updated_at": "2026-11-27T15:40:32.478627+00:00"
     },
     {
+      "detail": "MP4 $49.00 live-verified again (was $69.99, sale badge, in stock) - below MSRP; Fluffy $16.39 unchanged, live-verified",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "Amazon",
+      "status": "ok",
+      "updated_at": "2026-11-30T14:41:48.747300+00:00"
+    },
+    {
       "detail": "MP4 Switch 2 $44.99 verified (selector read, coupon+sale badges, in stock); variant text not recorded - eyeball before buying",
       "phase": "live-verify-2026-11-12",
       "retailer": "Amazon",
@@ -52,6 +59,13 @@
       "updated_at": "2026-11-27T15:40:32.671841+00:00"
     },
     {
+      "detail": "checker page loads timed out again; MP4 $69.99, Paper Pure base $399 + bundle $499 all live-read unchanged via browser.open JSON-LD (InStock)",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "Best Buy",
+      "status": "failed",
+      "updated_at": "2026-11-30T14:41:48.945057+00:00"
+    },
+    {
       "detail": "games pages timed out (Belmont + MP4 unverified); rM2 bundle verified $512.99 unchanged via page JSON-LD",
       "phase": "midwindow-2026-11-20",
       "retailer": "Best Buy",
@@ -87,6 +101,13 @@
       "updated_at": "2026-11-27T15:40:32.764129+00:00"
     },
     {
+      "detail": "MP4 search page timed out; no price captured, 3rd straight check",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "GameStop",
+      "status": "failed",
+      "updated_at": "2026-11-30T14:41:49.036727+00:00"
+    },
+    {
       "detail": "search pages timed out on both passes; both games unverified",
       "phase": "midwindow-2026-11-20",
       "retailer": "GameStop",
@@ -113,6 +134,13 @@
       "retailer": "Target",
       "status": "ok",
       "updated_at": "2026-11-27T15:40:32.855387+00:00"
+    },
+    {
+      "detail": "Fairy Dust $9.83 in stock (NEW DROP below seeded $16.39); Model Engine back to $34.99 (Nov 27 $20.99 drop gone); Fossil Dig $17.49 OUT OF STOCK (up from $12.59); Slimygloop $9.99 unchanged; all JSON-LD live-reads",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "Target",
+      "status": "ok",
+      "updated_at": "2026-11-30T14:41:49.143171+00:00"
     },
     {
       "detail": "search pages failed/timed out on both passes; both games unverified",
@@ -148,6 +176,13 @@
       "retailer": "Walmart",
       "status": "blocked-challenge",
       "updated_at": "2026-11-27T15:40:32.571915+00:00"
+    },
+    {
+      "detail": "all 6 items read via Walmart MCP at ZIP 23832 (first live verification - no challenge): MP4 $49.00 in stock (below MSRP); Solar Robot $16.12 but OUT OF STOCK; Action $31.99, Microscope $36.97, Fluffy $18.87, Eclipse $18.97 unchanged, in stock",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "Walmart",
+      "status": "ok",
+      "updated_at": "2026-11-30T14:41:48.851245+00:00"
     },
     {
       "detail": "MP4: price hidden behind 'See price in cart', unverified after 60s [itemprop] poll; Belmont Midnight $39.99 verified (seller EvoMicro)",
@@ -192,6 +227,13 @@
       "updated_at": "2026-11-27T15:40:33.104770+00:00"
     },
     {
+      "detail": "no new auction since #2077 (ends Dec 9); #2077 has no LEGO; #2076 CLOSED Nov 24 (LEGO lots 4998/5001 ended)",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "eBidLocal",
+      "status": "ok",
+      "updated_at": "2026-11-30T14:41:49.363252+00:00"
+    },
+    {
       "detail": "no new auction since Nov 15 scan; #2076 LEGO lots 4998 $8.50 / 5001 $3.00; #2077 no LEGO; #2075 closed Nov 19",
       "phase": "midwindow-2026-11-20",
       "retailer": "eBidLocal",
@@ -211,6 +253,13 @@
       "retailer": "reMarkable",
       "status": "ok",
       "updated_at": "2026-11-27T15:40:32.959893+00:00"
+    },
+    {
+      "detail": "direct store: Paper Pure 'From $399'; BF sale (ends Dec 1) explicitly excludes Paper Pure - no discount",
+      "phase": "blackfriday-2026-11-30",
+      "retailer": "reMarkable",
+      "status": "ok",
+      "updated_at": "2026-11-30T14:41:49.255415+00:00"
     },
     {
       "detail": "refurb ladder re-verified Nov 20: all six rungs unchanged, entry $349; no rM2 BF cut (sale covers Paper Pro/Move only)",
@@ -234,9 +283,41 @@
       "updated_at": "2026-11-22T22:19:01.087418+00:00"
     }
   ],
-  "generated": "2026-11-27T15:40:40.934683+00:00",
+  "generated": "2026-11-30T14:43:37.324506+00:00",
   "hunt": "black-friday",
   "items": [
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Nintendo",
+      "brand_url": null,
+      "category": "Games",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-11",
+      "image": null,
+      "in_stock": true,
+      "name": "Metroid Prime 4: Beyond \u2014 Nintendo Switch 2 Edition (Physical) \u2014 Walmart",
+      "price": 49.0,
+      "rating": 85.0,
+      "retailer": "Walmart",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Nintendo",
+        "edition": "Switch 2 Edition",
+        "format": "Physical",
+        "in_stock": true,
+        "mfr_category": "Games",
+        "mfr_source": "Walmart MCP get_product_details 2026-11-30, ZIP 23832 ($49.00)",
+        "note": "RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $49.00, IN STOCK, sold by Walmart.com \u2014 FIRST live verification ever, via Walmart MCP get_product_details at ZIP 23832 (free shipping, arrives by Wed Dec 2; delivery from store today). The walmart.com page itself shows 'See price in cart'; the $49.00 is Walmart's own API price. Matches Amazon's $49.00 exactly; $20.99 below the $69.99 MSRP. Tracker-claimed ~$48.89 not confirmed. Previous checks (Nov 12/20/27) were all challenge-walled.",
+        "platform": "Nintendo Switch 2"
+      },
+      "url": "https://www.walmart.com/ip/Metroid-Prime-4-Beyond-Nintendo-Switch-2-Edition/17858804489",
+      "was": null
+    },
     {
       "badges": [
         "enriched"
@@ -262,8 +343,8 @@
         "format": "Physical",
         "in_stock": true,
         "mfr_category": "Games",
-        "mfr_source": "live checker 2026-11-27 (bf_games_check.py; $49.00 selector read)",
-        "note": "RE-CHECKED 2026-11-27 (Black Friday): $49.00 LIVE-VERIFIED via checker (selector .a-price .a-offscreen, high confidence, in stock, was-price $69.99, 'sale' badge, free shipping). $20.99 below the $69.99 MSRP. The Nov 12 verified $44.99 is superseded \u2014 the price was hidden behind 'add to cart' on Nov 20 and is now visible again at $49.00, not $44.99. Variant confirmed Switch 2 Edition physical. Lower-priced related items ($13.99-$45.59) on the page are other editions/add-ons, not this listing.",
+        "mfr_source": "live checker 2026-11-30 (bf_cyber_monday_nonwalmart.py; $49.00 selector read)",
+        "note": "RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $49.00 LIVE-VERIFIED again via checker (selector .a-price .a-offscreen, high confidence, in stock, was-price $69.99, 'sale' badge) \u2014 unchanged from Nov 27, still $20.99 below the $69.99 MSRP. Walmart also $49.00 today (first live verification there). Variant confirmed Switch 2 Edition physical.",
         "platform": "Nintendo Switch 2"
       },
       "url": "https://www.amazon.com/dp/B0FQXR2NPH",
@@ -274,31 +355,31 @@
         "enriched"
       ],
       "baseline": null,
-      "brand": "Discovery",
+      "brand": "Elmer's",
       "brand_url": null,
-      "category": "Science Kits",
+      "category": "Slime Kits",
       "change": 0.0,
       "confidence": "high",
-      "id": "black-friday-18",
+      "id": "black-friday-23",
       "image": null,
       "in_stock": true,
-      "name": "Discovery #Mindblown Model Engine STEM Science Kit \u2014 Target",
-      "price": 20.99,
+      "name": "Elmer's Fairy Dust Slime Kit, 4-Pack \u2014 Target",
+      "price": 9.83,
       "rating": 85.0,
       "retailer": "Target",
       "ruled_out": false,
       "spec_verification": {},
       "specs": {
-        "brand": "Discovery",
-        "edition": "Working model engine with moving parts + LED",
+        "brand": "Elmer's",
+        "edition": "4-Pack with glue + activator",
         "format": "Physical kit, new/sealed",
         "in_stock": true,
-        "mfr_category": "Science Kits",
-        "mfr_source": "Target page live-read 2026-11-27 (browser.open JSON-LD)",
-        "note": "AS-LISTED 2026-11-22: $34.99 (Target everyday price; MSRP/typical $39.99). RE-CHECKED 2026-11-27 (Black Friday): $20.99 live-read from the product page (JSON-LD Product.offers, Availability InStock) \u2014 $14.00 below the seeded $34.99, 48% below the $39.99 MSRP. No was/reg strikethrough or sale badge text appeared in the fetched page text, so the sale flagging is unconfirmed, but the price itself is live. 4.6 stars / 120 ratings. Added 2026-11-22 per Steve.",
-        "platform": "Model engine build kit"
+        "mfr_category": "Slime Kits",
+        "mfr_source": "Target page live-read 2026-11-30 (browser.open JSON-LD, parent re-verified)",
+        "note": "AS-LISTED 2026-11-22: $16.39. RE-CHECKED 2026-11-27 (Black Friday): $16.39 unchanged. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $9.83 live-read from the product page (JSON-LD Product.offers, Availability InStock) \u2014 $6.56 below the seeded $16.39, 40% off, IN STOCK. Live checker could not render the page ('Something went wrong'), so the price is JSON-LD-sourced; parent independently re-verified the same $9.83 InStock JSON-LD read. 4.1 stars / 538 ratings. Baseline = $16.39. Added 2026-11-22 per Steve.",
+        "platform": "DIY slime kit"
       },
-      "url": "https://www.target.com/p/discovery-mindblown-model-engine-stem-science-kit/-/A-80708303",
+      "url": "https://www.target.com/p/elmer-39-s-4pk-fairy-dust-slime-kit-with-glue-38-activator-solution/-/A-82809515",
       "was": null
     },
     {
@@ -327,7 +408,7 @@
         "in_stock": false,
         "mfr_category": "LEGO (eBidLocal)",
         "mfr_source": "seeded 2026-11-12 from originating-chat research (retailer pages + deal trackers + ebidlocal state.json)",
-        "note": "Auction #2076 (Multi Seller, 7700 Advantage Storage Dr, Chester VA). CLOSED Tue Nov 24, 2026 10:25 AM ET. Last current bid seen $8.50 (Nov 15 scan); final closing bid not tracked (no ongoing bid surveillance per Steve). Listing title only says 'Legos' \u2014 contents are whatever the photo shows; eBidLocal does not ship, pickup only.",
+        "note": "Auction #2076 (Multi Seller, 7700 Advantage Storage Dr, Chester VA). CLOSED Tue Nov 24, 2026 10:25 AM ET. Last current bid seen $8.50 (Nov 15 scan); final closing bid not tracked (no ongoing bid surveillance per Steve). RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): no new eBidLocal auction since #2077 (ends Dec 9), no LEGO lots in #2077. Listing title only says 'Legos' \u2014 contents are whatever the photo shows; eBidLocal does not ship, pickup only.",
         "platform": "Auction lot"
       },
       "url": "https://auction.ebidlocal.com/Public/Auction/AuctionItemDetail?pageNumber=WddRnDis30ojx01x46RicQ%3d%3d&pageSize=WddRnDis30ojx01x46RicQ%3d%3d&AuctionItemId=UcaXNUZllScbqD2HAqTOpQ%3d%3d&AuctionId=XtQQwWh1htfd0%2fryBslfug%3d%3d",
@@ -359,42 +440,10 @@
         "in_stock": false,
         "mfr_category": "LEGO (eBidLocal)",
         "mfr_source": "seeded 2026-11-12 from originating-chat research (retailer pages + deal trackers + ebidlocal state.json)",
-        "note": "Auction #2076 (Multi Seller, 7700 Advantage Storage Dr, Chester VA). CLOSED Tue Nov 24, 2026 10:26 AM ET. Last current bid seen $3.00 (Nov 15 scan); final closing bid not tracked (no ongoing bid surveillance per Steve). Listing title only says 'Legos' \u2014 contents are whatever the photo shows; eBidLocal does not ship, pickup only.",
+        "note": "Auction #2076 (Multi Seller, 7700 Advantage Storage Dr, Chester VA). CLOSED Tue Nov 24, 2026 10:26 AM ET. Last current bid seen $3.00 (Nov 15 scan); final closing bid not tracked (no ongoing bid surveillance per Steve). RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): no new eBidLocal auction since #2077 (ends Dec 9), no LEGO lots in #2077. Listing title only says 'Legos' \u2014 contents are whatever the photo shows; eBidLocal does not ship, pickup only.",
         "platform": "Auction lot"
       },
       "url": "https://auction.ebidlocal.com/Public/Auction/AuctionItemDetail?pageNumber=WddRnDis30ojx01x46RicQ%3d%3d&pageSize=WddRnDis30ojx01x46RicQ%3d%3d&AuctionItemId=PKLdvy8drwLS2WUBMYdFLw%3d%3d&AuctionId=XtQQwWh1htfd0%2fryBslfug%3d%3d",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Discovery",
-      "brand_url": null,
-      "category": "Science Kits",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-19",
-      "image": null,
-      "in_stock": false,
-      "name": "Discovery #Mindblown Colossal Fossil Dig Excavation Kit, 15-Piece \u2014 Target",
-      "price": 12.59,
-      "rating": 70.0,
-      "retailer": "Target",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Discovery",
-        "edition": "15-Piece",
-        "format": "Physical kit, new/sealed",
-        "in_stock": false,
-        "mfr_category": "Science Kits",
-        "mfr_source": "Target page live-read 2026-11-27 (browser.open JSON-LD)",
-        "note": "AS-LISTED 2026-11-22: $20.99 (Target regular price). RE-CHECKED 2026-11-27 (Black Friday): $12.59 live-read from the product page (JSON-LD Product.offers) \u2014 $8.40 below the seeded $20.99 \u2014 BUT Availability: OutOfStock, so the price cannot currently be bought at Target. No was/reg strikethrough or sale badge text in the fetched page. 4.3 stars / 228 ratings. Added 2026-11-22 per Steve.",
-        "platform": "Excavation / fossil dig kit"
-      },
-      "url": "https://www.target.com/p/discovery-mindblown-colossal-fossil-dig-15pc-excavation-kit/-/A-80708297",
       "was": null
     },
     {
@@ -422,11 +471,171 @@
         "format": "Physical kit, new/sealed",
         "in_stock": true,
         "mfr_category": "Slime Kits",
-        "mfr_source": "live checker price_check.py 2026-11-22; re-verified 2026-11-27",
-        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $16.39, high confidence, in stock, coupon + sale badges. List price $19.99. RE-CHECKED 2026-11-27 (Black Friday): $16.39 live-verified again (high confidence, in stock, 'sale' badge, was-price $25.67) \u2014 unchanged from the seeded price. Baseline = $19.99 list. Added 2026-11-22 per Steve - slime kit for his daughter (10).",
+        "mfr_source": "live checker price_check.py 2026-11-22; re-verified 2026-11-27, 2026-11-30",
+        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $16.39, high confidence, in stock, coupon + sale badges. List price $19.99. RE-CHECKED 2026-11-27 and 2026-11-30 (Cyber Monday, FINAL): $16.39 live-verified again (high confidence, in stock, 'sale' badge, was-price $25.67) \u2014 unchanged from the seeded price. Baseline = $19.99 list. Added 2026-11-22 per Steve - slime kit for his daughter (10).",
         "platform": "DIY slime kit"
       },
       "url": "https://www.amazon.com/dp/B08C6TNHY5",
+      "was": null
+    },
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Discovery",
+      "brand_url": null,
+      "category": "Science Kits",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-15",
+      "image": "https://i5.walmartimages.com/seo/Discovery-Mindblown-Solar-Vehicle-Robot-Science-Kit-Hands-on-STEM-toys-197-Pieces_593d5cb5-b281-478c-95dd-4b34313e74fa.fbf8630994dbabc4f25eb77d0de0f51b.jpeg",
+      "in_stock": false,
+      "name": "Discovery #Mindblown Solar Robot Creation Kit, 197-Piece \u2014 Walmart",
+      "price": 16.12,
+      "rating": 65.0,
+      "retailer": "Walmart",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Discovery",
+        "edition": "197-Piece, 12 robot designs",
+        "format": "Physical kit, new/sealed",
+        "in_stock": false,
+        "mfr_category": "Science Kits",
+        "mfr_source": "Walmart MCP get_product_details 2026-11-30, ZIP 23832",
+        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $18.97, high confidence, in stock. Baseline = $18.97 (regular price; Amazon sells the identical kit at $18.97 everyday). Nov 27: 'Robot or human?' challenge, no live price. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL) via Walmart MCP at ZIP 23832: $16.12 (wasPrice $18.97) \u2014 $2.85 below the seeded $18.97 \u2014 BUT OUT OF STOCK at 23832 (shipping OUT_OF_STOCK, delivery not available), so the drop is not buyable here. Same $16.12/OOS as the Nov 29 MCP test.",
+        "platform": "Solar robot build kit, ages 8+"
+      },
+      "url": "https://www.walmart.com/ip/Discovery-Mindblown-Solar-Vehicle-Robot-Science-Kit-Hands-on-STEM-toys-197-Pieces/865111559",
+      "was": null
+    },
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Discovery",
+      "brand_url": null,
+      "category": "Science Kits",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-19",
+      "image": null,
+      "in_stock": false,
+      "name": "Discovery #Mindblown Colossal Fossil Dig Excavation Kit, 15-Piece \u2014 Target",
+      "price": 17.49,
+      "rating": 60.0,
+      "retailer": "Target",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Discovery",
+        "edition": "15-Piece",
+        "format": "Physical kit, new/sealed",
+        "in_stock": false,
+        "mfr_category": "Science Kits",
+        "mfr_source": "Target page live-read 2026-11-30 (browser.open JSON-LD)",
+        "note": "AS-LISTED 2026-11-22: $20.99 (Target regular price). Nov 27 (Black Friday): $12.59 but OUT OF STOCK. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $17.49 live-read from the product page (JSON-LD Product.offers) \u2014 still below the seeded $20.99, but price is UP from Nov 27's $12.59 and Availability is still OutOfStock, so it cannot currently be bought at Target. 4.3 stars / 228 ratings. Added 2026-11-22 per Steve.",
+        "platform": "Excavation / fossil dig kit"
+      },
+      "url": "https://www.target.com/p/discovery-mindblown-colossal-fossil-dig-15pc-excavation-kit/-/A-80708297",
+      "was": null
+    },
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Discovery",
+      "brand_url": null,
+      "category": "Science Kits",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-16",
+      "image": "https://i5.walmartimages.com/seo/Discovery-Mindblown-Action-Circuitry-Electronic-Experiment-STEM-Set-Build-it-Yourself-Engineering-Toy-Kit-Explore-Science-Lights-Sounds-Motion-6-Expe_9d68ebf9-9fa1-4f8f-910f-e5f923a10891.8ad3cf34c37daef811775e4dfa0b554f.jpeg",
+      "in_stock": true,
+      "name": "Discovery #Mindblown Action Circuitry Electronic Experiment Kit, 51-Piece \u2014 Walmart",
+      "price": 31.99,
+      "rating": 55.0,
+      "retailer": "Walmart",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Discovery",
+        "edition": "51-Piece, 6 experiments",
+        "format": "Physical kit, new/sealed",
+        "in_stock": true,
+        "mfr_category": "Science Kits",
+        "mfr_source": "Walmart MCP get_product_details 2026-11-30, ZIP 23832",
+        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $31.99, high confidence, in stock. Baseline = $31.99 (regular price; Target lists 'reg $31.99' for the identical kit). Nov 27: 'Robot or human?' challenge, no live price. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL) via Walmart MCP at ZIP 23832: $31.99, IN STOCK (shipping, arrives by Sat Dec 5), sold by Walmart.com \u2014 unchanged from seeded price.",
+        "platform": "Electronic experiment kit, ages 8+"
+      },
+      "url": "https://www.walmart.com/ip/Discovery-Mindblown-Action-Circuitry-Electronic-Experiment-STEM-Set-Build-it-Yourself-Engineering-Toy-Kit-Explore-Science-Lights-Sounds-Motion-6-Expe/594014505",
+      "was": null
+    },
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Discovery",
+      "brand_url": null,
+      "category": "Science Kits",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-17",
+      "image": "https://i5.walmartimages.com/seo/Discovery-MINDBLOWN-1200X-600X-300X-Microscope-41-Piece-Experiment-Lab-Set-for-Children-and-Elementary-School_1f04f1dc-874b-4f6f-9aa1-9c8de3bf5975.986b30192e3206cdbd06d23869740b49.jpeg",
+      "in_stock": true,
+      "name": "Discovery #Mindblown Microscope Experiment Lab Set, 41-Piece (300X-1200X) \u2014 Walmart",
+      "price": 36.97,
+      "rating": 55.0,
+      "retailer": "Walmart",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Discovery",
+        "edition": "41-Piece, 300X/600X/1200X",
+        "format": "Physical kit, new/sealed",
+        "in_stock": true,
+        "mfr_category": "Science Kits",
+        "mfr_source": "Walmart MCP get_product_details 2026-11-30, ZIP 23832",
+        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $36.97, high confidence, in stock. Baseline = $36.97 (regular price; JCPenney lists the identical 41-pc set at a $45 original price). Nov 27: 'Robot or human?' challenge, no live price. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL) via Walmart MCP at ZIP 23832: $36.97, IN STOCK (delivery from store today; shipping out of stock), sold by Walmart.com \u2014 unchanged from seeded price.",
+        "platform": "Microscope lab set, ages 8+"
+      },
+      "url": "https://www.walmart.com/ip/Discovery-MINDBLOWN-1200X-600X-300X-Microscope-41-Piece-Experiment-Lab-Set-for-Children-and-Elementary-School/5347546973",
+      "was": null
+    },
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Discovery",
+      "brand_url": null,
+      "category": "Science Kits",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-18",
+      "image": null,
+      "in_stock": true,
+      "name": "Discovery #Mindblown Model Engine STEM Science Kit \u2014 Target",
+      "price": 34.99,
+      "rating": 55.0,
+      "retailer": "Target",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Discovery",
+        "edition": "Working model engine with moving parts + LED",
+        "format": "Physical kit, new/sealed",
+        "in_stock": true,
+        "mfr_category": "Science Kits",
+        "mfr_source": "Target page live-read 2026-11-30 (browser.open JSON-LD)",
+        "note": "AS-LISTED 2026-11-22: $34.99 (Target everyday price; MSRP/typical $39.99). Nov 27 (Black Friday) it live-read $20.99 in stock. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $34.99 live-read from the product page (JSON-LD Product.offers, Availability InStock) \u2014 the Nov 27 drop is GONE, back at the seeded $34.99. 4.6 stars / 120 ratings. Added 2026-11-22 per Steve.",
+        "platform": "Model engine build kit"
+      },
+      "url": "https://www.target.com/p/discovery-mindblown-model-engine-stem-science-kit/-/A-80708303",
       "was": null
     },
     {
@@ -454,11 +663,43 @@
         "format": "Physical kit, new/sealed",
         "in_stock": true,
         "mfr_category": "Slime Kits",
-        "mfr_source": "live checker price_check.py 2026-11-22; re-check 2026-11-27 challenge-walled",
-        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $18.87, high confidence, in stock; sold/shipped by Walmart.com. Same kit is $16.39 live-verified at Amazon. Baseline = $19.99 (Amazon list price). RE-CHECKED 2026-11-27 (Black Friday): Walmart 'Robot or human?' challenge on load, checker handling could not clear it, not attempted \u2014 no live price this run; $18.87 is the Nov 22 price, unconfirmed today.",
+        "mfr_source": "Walmart MCP get_product_details 2026-11-30, ZIP 23832",
+        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $18.87, high confidence, in stock; sold/shipped by Walmart.com. Same kit is $16.39 live-verified at Amazon. Baseline = $19.99 (Amazon list price). Nov 27: 'Robot or human?' challenge, no live price. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL) via Walmart MCP at ZIP 23832: $18.87, IN STOCK (delivery from store today; shipping out of stock), sold by Walmart.com \u2014 unchanged from seeded price.",
         "platform": "DIY slime kit"
       },
       "url": "https://www.walmart.com/ip/Elmer-s-Fluffy-Slime-Kit-Includes-Elmer-s-Translucent-Glue-Elmer-s-Glitter-Glue-Elmer-s-Slime-Activator-4-Count/955748371",
+      "was": null
+    },
+    {
+      "badges": [
+        "enriched"
+      ],
+      "baseline": null,
+      "brand": "Elmer's",
+      "brand_url": null,
+      "category": "Slime Kits",
+      "change": 0.0,
+      "confidence": "high",
+      "id": "black-friday-22",
+      "image": "https://i5.walmartimages.com/seo/Elmer-s-Eclipse-Slime-Kit-Includes-Liquid-Glue-and-Slime-Activator-4-Count_efbdd015-4d90-4006-9be2-e91d7a351fe6.877682aaf418178fe0a3fab95b2d9c6b.jpeg",
+      "in_stock": true,
+      "name": "Elmer's Eclipse Slime Kit, 4-Count \u2014 Walmart",
+      "price": 18.97,
+      "rating": 55.0,
+      "retailer": "Walmart",
+      "ruled_out": false,
+      "spec_verification": {},
+      "specs": {
+        "brand": "Elmer's",
+        "edition": "4-Count (Cosmic + Glitter glue, 2 activators)",
+        "format": "Physical kit, new/sealed",
+        "in_stock": true,
+        "mfr_category": "Slime Kits",
+        "mfr_source": "Walmart MCP get_product_details 2026-11-30, ZIP 23832",
+        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $18.97, high confidence, in stock; sold/shipped by Walmart.com. Baseline = $18.97. Nov 27: 'Robot or human?' challenge, no live price. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL) via Walmart MCP at ZIP 23832: $18.97, IN STOCK (delivery from store today; shipping out of stock), sold by Walmart.com \u2014 unchanged from seeded price.",
+        "platform": "DIY slime kit"
+      },
+      "url": "https://www.walmart.com/ip/Elmer-s-Eclipse-Slime-Kit-Includes-Liquid-Glue-and-Slime-Activator-4-Count/15235912724",
       "was": null
     },
     {
@@ -486,139 +727,11 @@
         "format": "Physical kit, new/sealed",
         "in_stock": true,
         "mfr_category": "Slime Kits",
-        "mfr_source": "Target page live-read 2026-11-27 (browser.open JSON-LD)",
-        "note": "AS-LISTED 2026-11-22: $9.99. RE-CHECKED 2026-11-27 (Black Friday): $9.99 live-read from the product page (on-page price + JSON-LD, In Stock) \u2014 unchanged, regular price. VARIANT CONFIRMED Nov 27: the page is exactly the Cotton Candy Mix'Em Glitter Slime variant; the $19.99 Mix'Ems variant from an earlier crawl is a different listing. Sold & shipped by Toynk (marketplace seller, not Target itself). 1.0 stars / 2 reviews. Baseline = $9.99. Added 2026-11-22 per Steve.",
+        "mfr_source": "Target page live-read 2026-11-30 (browser.open JSON-LD)",
+        "note": "AS-LISTED 2026-11-22: $9.99. RE-CHECKED 2026-11-27 and 2026-11-30 (Cyber Monday, FINAL): $9.99 live-read from the product page (on-page price + JSON-LD, In Stock) \u2014 unchanged, regular price. VARIANT CONFIRMED: Cotton Candy Mix'Em Glitter Slime. Sold & shipped by Toynk (marketplace seller, not Target itself). 1.0 stars / 2 reviews. Baseline = $9.99. Added 2026-11-22 per Steve.",
         "platform": "DIY slime kit"
       },
       "url": "https://www.target.com/p/slimygloop-mix-ems-diy-slime-kit-for-kids-cotton-candy-mix-em-glitter-slime/-/A-80828931",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Nintendo",
-      "brand_url": null,
-      "category": "Games",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-11",
-      "image": null,
-      "in_stock": true,
-      "name": "Metroid Prime 4: Beyond \u2014 Nintendo Switch 2 Edition (Physical) \u2014 Walmart Black Friday price",
-      "price": null,
-      "rating": 50.0,
-      "retailer": "Walmart",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Nintendo",
-        "edition": "Switch 2 Edition",
-        "format": "Physical",
-        "in_stock": true,
-        "mfr_category": "Games",
-        "mfr_source": "live checker 2026-11-12; re-checks 2026-11-20, 2026-11-27 challenge-walled",
-        "note": "LIVE-CHECKED 2026-11-12: price hidden behind 'See price in cart', unverified. RE-CHECKED 2026-11-20 and 2026-11-27 (Black Friday): 'Robot or human?' challenge on load, not attempted \u2014 live-verify STILL not achieved. Tracker claims $48.89 / $46.45 both unconfirmed. Do not buy on a tracker number.",
-        "platform": "Nintendo Switch 2"
-      },
-      "url": "https://www.walmart.com/ip/Metroid-Prime-4-Beyond-Nintendo-Switch-2-Edition/17858804489",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Discovery",
-      "brand_url": null,
-      "category": "Science Kits",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-16",
-      "image": "https://i5.walmartimages.com/seo/Discovery-Mindblown-Action-Circuitry-Electronic-Experiment-STEM-Set-Build-it-Yourself-Engineering-Toy-Kit-Explore-Science-Lights-Sounds-Motion-6-Expe_9d68ebf9-9fa1-4f8f-910f-e5f923a10891.8ad3cf34c37daef811775e4dfa0b554f.jpeg",
-      "in_stock": true,
-      "name": "Discovery #Mindblown Action Circuitry Electronic Experiment Kit, 51-Piece \u2014 Walmart",
-      "price": 31.99,
-      "rating": 50.0,
-      "retailer": "Walmart",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Discovery",
-        "edition": "51-Piece, 6 experiments",
-        "format": "Physical kit, new/sealed",
-        "in_stock": true,
-        "mfr_category": "Science Kits",
-        "mfr_source": "live checker price_check.py 2026-11-22; re-check 2026-11-27 challenge-walled",
-        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $31.99, high confidence, in stock. Baseline = $31.99 (regular price; Target lists 'reg $31.99' for the identical kit). RE-CHECKED 2026-11-27 (Black Friday): Walmart 'Robot or human?' challenge on load, checker handling could not clear it, not attempted \u2014 no live price this run; $31.99 is the Nov 22 price, unconfirmed today.",
-        "platform": "Electronic experiment kit, ages 8+"
-      },
-      "url": "https://www.walmart.com/ip/Discovery-Mindblown-Action-Circuitry-Electronic-Experiment-STEM-Set-Build-it-Yourself-Engineering-Toy-Kit-Explore-Science-Lights-Sounds-Motion-6-Expe/594014505",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Discovery",
-      "brand_url": null,
-      "category": "Science Kits",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-17",
-      "image": "https://i5.walmartimages.com/seo/Discovery-MINDBLOWN-1200X-600X-300X-Microscope-41-Piece-Experiment-Lab-Set-for-Children-and-Elementary-School_1f04f1dc-874b-4f6f-9aa1-9c8de3bf5975.986b30192e3206cdbd06d23869740b49.jpeg",
-      "in_stock": true,
-      "name": "Discovery #Mindblown Microscope Experiment Lab Set, 41-Piece (300X-1200X) \u2014 Walmart",
-      "price": 36.97,
-      "rating": 50.0,
-      "retailer": "Walmart",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Discovery",
-        "edition": "41-Piece, 300X/600X/1200X",
-        "format": "Physical kit, new/sealed",
-        "in_stock": true,
-        "mfr_category": "Science Kits",
-        "mfr_source": "live checker price_check.py 2026-11-22; re-check 2026-11-27 challenge-walled",
-        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $36.97, high confidence, in stock. Baseline = $36.97 (regular price; JCPenney lists the identical 41-pc set at a $45 original price). RE-CHECKED 2026-11-27 (Black Friday): Walmart 'Robot or human?' challenge on load, checker handling could not clear it, not attempted \u2014 no live price this run; $36.97 is the Nov 22 price, unconfirmed today.",
-        "platform": "Microscope lab set, ages 8+"
-      },
-      "url": "https://www.walmart.com/ip/Discovery-MINDBLOWN-1200X-600X-300X-Microscope-41-Piece-Experiment-Lab-Set-for-Children-and-Elementary-School/5347546973",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Elmer's",
-      "brand_url": null,
-      "category": "Slime Kits",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-23",
-      "image": null,
-      "in_stock": true,
-      "name": "Elmer's Fairy Dust Slime Kit, 4-Pack \u2014 Target",
-      "price": 16.39,
-      "rating": 50.0,
-      "retailer": "Target",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Elmer's",
-        "edition": "4-Pack with glue + activator",
-        "format": "Physical kit, new/sealed",
-        "in_stock": true,
-        "mfr_category": "Slime Kits",
-        "mfr_source": "Target page live-read 2026-11-27 (browser.open JSON-LD)",
-        "note": "AS-LISTED 2026-11-22: $16.39. RE-CHECKED 2026-11-27 (Black Friday): $16.39 live-read from the product page (JSON-LD Product.offers, Availability InStock) \u2014 unchanged, regular price, no sale flagging. 4.1 stars / 534 ratings. Baseline = $16.39. Added 2026-11-22 per Steve.",
-        "platform": "DIY slime kit"
-      },
-      "url": "https://www.target.com/p/elmer-39-s-4pk-fairy-dust-slime-kit-with-glue-38-activator-solution/-/A-82809515",
       "was": null
     },
     {
@@ -646,75 +759,11 @@
         "format": "New",
         "in_stock": true,
         "mfr_category": "Tablet",
-        "mfr_source": "Best Buy listing live-read 2026-11-27 (browser.open JSON-LD)",
-        "note": "reMarkable Paper Pure - successor to the reMarkable 2 (launched May 2026; rM2 production sunset). $399 MSRP: tablet + Marker, 32GB, 3rd-gen Canvas mono display; uses Paper Pro Markers (rM2 styluses NOT compatible). Best Buy model RM92A-1000NW (SKU 6672953). RE-CHECKED 2026-11-27 (Black Friday): $399.00 live-read via browser.open (on-page price + JSON-LD, InStock, Add to Cart) \u2014 unchanged, still full price. reMarkable's BF 2026 sale EXCLUDES Paper Pure, so any price below $399 is reportable. Open-box copies at $324.99-$399.00 are NOT tracked (NEW only). Switched into the hunt 2026-11-22 per Steve, replacing the rM2 refurb watch.",
+        "mfr_source": "Best Buy listing live-read 2026-11-30 (browser.open JSON-LD)",
+        "note": "reMarkable Paper Pure - successor to the reMarkable 2 (launched May 2026; rM2 production sunset). $399 MSRP: tablet + Marker, 32GB, 3rd-gen Canvas mono display; uses Paper Pro Markers (rM2 styluses NOT compatible). Best Buy model RM92A-1000NW (SKU 6672953). RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $399.00 live-read via browser.open (on-page price + JSON-LD, InStock, Add to Cart) \u2014 unchanged, still full price. reMarkable's BF 2026 sale (ends Dec 1) EXCLUDES Paper Pure, so any price below $399 is reportable. Open-box copies at $324.99-$399.00 are NOT tracked (NEW only). Switched into the hunt 2026-11-22 per Steve, replacing the rM2 refurb watch.",
         "platform": "10.3in e-paper tablet"
       },
       "url": "https://www.bestbuy.com/product/remarkable-paper-pure-10-3-paper-tablet-and-marker-gray/C4SQZQ43CG",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Discovery",
-      "brand_url": null,
-      "category": "Science Kits",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-15",
-      "image": "https://i5.walmartimages.com/seo/Discovery-Mindblown-Solar-Vehicle-Robot-Science-Kit-Hands-on-STEM-toys-197-Pieces_593d5cb5-b281-478c-95dd-4b34313e74fa.fbf8630994dbabc4f25eb77d0de0f51b.jpeg",
-      "in_stock": true,
-      "name": "Discovery #Mindblown Solar Robot Creation Kit, 197-Piece \u2014 Walmart",
-      "price": 18.97,
-      "rating": 45.0,
-      "retailer": "Walmart",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Discovery",
-        "edition": "197-Piece, 12 robot designs",
-        "format": "Physical kit, new/sealed",
-        "in_stock": true,
-        "mfr_category": "Science Kits",
-        "mfr_source": "live checker price_check.py 2026-11-22; re-check 2026-11-27 challenge-walled",
-        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $18.97, high confidence, in stock. Baseline = $18.97 (regular price; Amazon sells the identical kit at $18.97 everyday). RE-CHECKED 2026-11-27 (Black Friday): Walmart 'Robot or human?' challenge on load, checker handling could not clear it, not attempted \u2014 no live price this run; $18.97 is the Nov 22 price, unconfirmed today.",
-        "platform": "Solar robot build kit, ages 8+"
-      },
-      "url": "https://www.walmart.com/ip/Discovery-Mindblown-Solar-Vehicle-Robot-Science-Kit-Hands-on-STEM-toys-197-Pieces/865111559",
-      "was": null
-    },
-    {
-      "badges": [
-        "enriched"
-      ],
-      "baseline": null,
-      "brand": "Elmer's",
-      "brand_url": null,
-      "category": "Slime Kits",
-      "change": 0.0,
-      "confidence": "high",
-      "id": "black-friday-22",
-      "image": "https://i5.walmartimages.com/seo/Elmer-s-Eclipse-Slime-Kit-Includes-Liquid-Glue-and-Slime-Activator-4-Count_efbdd015-4d90-4006-9be2-e91d7a351fe6.877682aaf418178fe0a3fab95b2d9c6b.jpeg",
-      "in_stock": true,
-      "name": "Elmer's Eclipse Slime Kit, 4-Count \u2014 Walmart",
-      "price": 18.97,
-      "rating": 45.0,
-      "retailer": "Walmart",
-      "ruled_out": false,
-      "spec_verification": {},
-      "specs": {
-        "brand": "Elmer's",
-        "edition": "4-Count (Cosmic + Glitter glue, 2 activators)",
-        "format": "Physical kit, new/sealed",
-        "in_stock": true,
-        "mfr_category": "Slime Kits",
-        "mfr_source": "live checker price_check.py 2026-11-22; re-check 2026-11-27 challenge-walled",
-        "note": "LIVE-VERIFIED 2026-11-22 via price_check.py: $18.97, high confidence, in stock; sold/shipped by Walmart.com. Baseline = $18.97. RE-CHECKED 2026-11-27 (Black Friday): Walmart 'Robot or human?' challenge on load, checker handling could not clear it, not attempted \u2014 no live price this run; $18.97 is the Nov 22 price, unconfirmed today.",
-        "platform": "DIY slime kit"
-      },
-      "url": "https://www.walmart.com/ip/Elmer-s-Eclipse-Slime-Kit-Includes-Liquid-Glue-and-Slime-Activator-4-Count/15235912724",
       "was": null
     },
     {
@@ -732,7 +781,7 @@
       "in_stock": true,
       "name": "Metroid Prime 4: Beyond \u2014 Nintendo Switch 2 Edition (Physical)",
       "price": 69.99,
-      "rating": 40.0,
+      "rating": 35.0,
       "retailer": "Best Buy",
       "ruled_out": false,
       "spec_verification": {},
@@ -743,7 +792,7 @@
         "in_stock": true,
         "mfr_category": "Games",
         "mfr_source": "seeded 2026-11-12 from originating-chat research (retailer pages + deal trackers + ebidlocal state.json)",
-        "note": "MSRP $69.99 at Best Buy (SKU 6646359), in stock 2026-11-12. RE-CHECKED 2026-11-20 and 2026-11-27 (Black Friday): product page navigation timed out \u2014 $69.99 is the Nov 12 price, unconfirmed today.",
+        "note": "MSRP $69.99 at Best Buy (SKU 6646359), in stock, sold by Best Buy, physical format confirmed. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $69.99 live-read via browser.open (on-page price + JSON-LD Product.offers, InStock) \u2014 unchanged, full MSRP. Live checker page loads timed out again (3rd straight check); marketplace sellers list $67.69-$71.99. Amazon/Walmart both $49.00.",
         "platform": "Nintendo Switch 2"
       },
       "url": "https://www.bestbuy.com/product/metroid-prime-4-beyond-nintendo-switch-2-nintendo-switch-2/J7GSL5JFV6",
@@ -774,8 +823,8 @@
         "format": "New bundle",
         "in_stock": true,
         "mfr_category": "Tablet",
-        "mfr_source": "Best Buy listing live-read 2026-11-27 (browser.open JSON-LD)",
-        "note": "Best Buy bundle: Paper Pure + Marker Plus (eraser) + Sleeve Folio, $499.00. RE-CHECKED 2026-11-27 (Black Friday): $499.00 live-read via browser.open (on-page price + JSON-LD, InStock) \u2014 unchanged. Also listed in Mist Green and Desert Pink at $499. Direct-store bundle price not readable from the remarkable.com page text today (price lives in the JS configurator); official compare page lists Paper Pure 'From $399'. Base $399 row is the watch target.",
+        "mfr_source": "Best Buy listing live-read 2026-11-30 (browser.open JSON-LD)",
+        "note": "Best Buy bundle: Paper Pure + Marker Plus (eraser) + Sleeve Folio, $499.00. RE-CHECKED 2026-11-30 (Cyber Monday, FINAL): $499.00 live-read via browser.open (on-page price + JSON-LD, InStock) \u2014 unchanged. Also listed in Mist Green and Desert Pink at $499. Direct-store bundle price not readable from the remarkable.com page text (price lives in the JS configurator); official compare page lists Paper Pure 'From $399'. Base $399 row is the watch target.",
         "platform": "10.3in e-paper tablet"
       },
       "url": "https://www.bestbuy.com/product/remarkable-paper-pure-10-3-paper-tablet-bundle-with-marker-plus-and-sleeve-folio-ocean-blue/C4SQZQ4S6P",
