@@ -1,7 +1,7 @@
 {
  "hunt": "kids-scooter",
  "title": "Kids Electric Scooter Hunt",
- "generated": "2026-10-11T16:34:44.767265+00:00",
+ "generated": "2026-11-30T16:40:33.421978+00:00",
  "spec_columns": [
   {
    "key": "motor",
@@ -46,17 +46,13 @@
    "brand_url": null,
    "rating": 90.0,
    "ruled_out": false,
-   "price": 148.0,
+   "price": null,
    "baseline": 148.0,
    "was": null,
-   "change": 0.0,
-   "in_stock": true,
-   "badges": [
-    "clearance",
-    "rollback",
-    "save $"
-   ],
-   "confidence": "high",
+   "change": null,
+   "in_stock": null,
+   "badges": [],
+   "confidence": null,
    "category": null,
    "spec_verification": {},
    "specs": {
@@ -137,13 +133,12 @@
    "brand_url": null,
    "rating": 81.0,
    "ruled_out": false,
-   "price": 142.49,
+   "price": 135.35,
    "baseline": 142.49,
    "was": 179.99,
-   "change": 0.0,
+   "change": -7.14,
    "in_stock": true,
    "badges": [
-    "coupon",
     "sale"
    ],
    "confidence": "high",
@@ -169,13 +164,12 @@
    "brand_url": null,
    "rating": 92.0,
    "ruled_out": false,
-   "price": 239.99,
+   "price": 237.49,
    "baseline": 239.99,
    "was": 279.99,
-   "change": 0.0,
+   "change": -2.5,
    "in_stock": true,
    "badges": [
-    "coupon",
     "sale"
    ],
    "confidence": "high",
@@ -201,13 +195,12 @@
    "brand_url": null,
    "rating": 92.0,
    "ruled_out": false,
-   "price": 150.29,
+   "price": 127.49,
    "baseline": 149.99,
-   "was": null,
-   "change": 0.3,
+   "was": 149.99,
+   "change": -22.5,
    "in_stock": true,
    "badges": [
-    "coupon",
     "sale"
    ],
    "confidence": "high",
@@ -262,13 +255,12 @@
    "brand_url": null,
    "rating": 74.0,
    "ruled_out": false,
-   "price": 212.49,
+   "price": 179.99,
    "baseline": 212.49,
    "was": 249.99,
-   "change": 0.0,
+   "change": -32.5,
    "in_stock": true,
    "badges": [
-    "coupon",
     "sale"
    ],
    "confidence": "high",
@@ -294,13 +286,12 @@
    "brand_url": null,
    "rating": 79.0,
    "ruled_out": false,
-   "price": 195.49,
+   "price": 160.99,
    "baseline": 195.49,
    "was": 229.99,
-   "change": 0.0,
+   "change": -34.5,
    "in_stock": true,
    "badges": [
-    "coupon",
     "sale"
    ],
    "confidence": "high",
@@ -332,6 +323,7 @@
    "change": 0.0,
    "in_stock": null,
    "badges": [
+    "coupon",
     "sale"
    ],
    "confidence": "low",
@@ -357,16 +349,15 @@
    "brand_url": null,
    "rating": 61.0,
    "ruled_out": false,
-   "price": 299.99,
+   "price": 170.98,
    "baseline": 189.99,
    "was": null,
-   "change": 110.0,
+   "change": -19.01,
    "in_stock": true,
    "badges": [
-    "reduced price",
     "save $"
    ],
-   "confidence": "low",
+   "confidence": "high",
    "category": null,
    "spec_verification": {},
    "specs": {
@@ -418,10 +409,10 @@
    "brand_url": null,
    "rating": 91.0,
    "ruled_out": false,
-   "price": 229.99,
+   "price": 179.99,
    "baseline": 199.99,
    "was": null,
-   "change": 30.0,
+   "change": -20.0,
    "in_stock": true,
    "badges": [
     "sale"
@@ -449,14 +440,13 @@
    "brand_url": null,
    "rating": 68.0,
    "ruled_out": false,
-   "price": 159.94,
+   "price": 148.0,
    "baseline": 159.94,
    "was": 269.99,
-   "change": 0.0,
+   "change": -11.94,
    "in_stock": true,
    "badges": [
     "clip",
-    "coupon",
     "sale"
    ],
    "confidence": "high",
@@ -482,13 +472,12 @@
    "brand_url": null,
    "rating": 81.0,
    "ruled_out": false,
-   "price": 119.99,
+   "price": 127.66,
    "baseline": 119.99,
-   "was": null,
-   "change": 0.0,
+   "was": 69.99,
+   "change": 7.67,
    "in_stock": true,
    "badges": [
-    "coupon",
     "sale"
    ],
    "confidence": "high",
