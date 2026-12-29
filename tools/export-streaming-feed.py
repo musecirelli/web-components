@@ -52,24 +52,26 @@ TMDB_BASE = "https://api.themoviedb.org/3"
 IMDB_RATINGS_URL = "https://datasets.imdbws.com/title.ratings.tsv.gz"
 POSTER_BASE = "https://image.tmdb.org/t/p"
 
-DEFAULT_SERVICES = [
-    "Netflix",
-    "Amazon Prime Video",
-    "Hulu",
-    "Disney Plus",
-    "HBO Max",
-    "Apple TV Plus",
-    "Paramount Plus",
-    "Peacock Premium",
-]
-# Display names for TMDB provider names.
+# Display name -> TMDB provider names (tiers/variants fold into one service).
+# Verified against the live US provider list 2026-12-28: there is no
+# "Apple TV Plus" or plain "Paramount Plus" provider; ad tiers are
+# separate providers (Netflix Standard with Ads, Prime Video with Ads).
+SERVICE_PROVIDERS = {
+    "Netflix": ["Netflix", "Netflix Standard with Ads"],
+    "Prime Video": ["Amazon Prime Video", "Amazon Prime Video with Ads",
+                    "Amazon Prime Video Free with Ads"],
+    "Hulu": ["Hulu"],
+    "Disney+": ["Disney Plus"],
+    "Max": ["HBO Max"],
+    "Apple TV+": ["Apple TV"],
+    "Paramount+": ["Paramount Plus Essential", "Paramount Plus Premium"],
+    "Peacock": ["Peacock Premium", "Peacock Premium Plus"],
+}
+DEFAULT_SERVICES = list(SERVICE_PROVIDERS)
 DISPLAY_NAMES = {
-    "Amazon Prime Video": "Prime Video",
-    "Disney Plus": "Disney+",
-    "HBO Max": "Max",
-    "Apple TV Plus": "Apple TV+",
-    "Paramount Plus": "Paramount+",
-    "Peacock Premium": "Peacock",
+    provider: display
+    for display, providers in SERVICE_PROVIDERS.items()
+    for provider in providers
 }
 
 DISCOVER_PAGE_CAP = 500
@@ -126,10 +128,15 @@ def resolve_providers(client, service_names, region):
             by_name.setdefault(provider["provider_name"], provider["provider_id"])
     resolved, missing = {}, []
     for name in service_names:
-        if name in by_name:
-            resolved[name] = by_name[name]
-        else:
+        # A display name expands to its tier/variant providers; a raw
+        # TMDB provider name resolves to itself. A missing variant is
+        # only fatal if the service resolves to nothing at all.
+        found = [provider for provider in SERVICE_PROVIDERS.get(name, [name])
+                 if provider in by_name]
+        if not found:
             missing.append(name)
+        for provider in found:
+            resolved[provider] = by_name[provider]
     if missing:
         available = ", ".join(sorted(by_name))
         raise SystemExit(
@@ -374,9 +381,9 @@ def build_feed(details, provider_ids, region, monetization, ratings,
         "generated": datetime.now(timezone.utc).isoformat(),
         "region": region,
         "services": [
-            {"name": DISPLAY_NAMES.get(name, name),
-             "count": counts.get(DISPLAY_NAMES.get(name, name), 0)}
-            for name in provider_ids
+            {"name": display, "count": counts.get(display, 0)}
+            for display in dict.fromkeys(
+                DISPLAY_NAMES.get(name, name) for name in provider_ids)
         ],
         "attribution": [
             "Catalog, poster and description data from TMDB. "
@@ -396,7 +403,7 @@ def main(argv=None):
                         help="feed output path (.json or .json.gz)")
     parser.add_argument("--region", default="US")
     parser.add_argument("--services", default=",".join(DEFAULT_SERVICES),
-                        help="comma-separated TMDB provider names")
+                        help="comma-separated service display names")
     parser.add_argument("--monetization", default="flatrate|free|ads",
                         help="TMDB monetization types, pipe-separated "
                              "(flatrate|free|ads|rent|buy)")
