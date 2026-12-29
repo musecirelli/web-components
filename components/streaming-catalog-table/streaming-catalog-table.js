@@ -336,6 +336,13 @@ export class StreamingCatalogTable extends WebComponent {
       .lightbox.open { display: flex; }
       .lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain;
         background: #fff; border-radius: 8px; }
+      @media (max-width: 640px) {
+        table { font-size: 13px; }
+        th, td { padding: 6px; }
+        .title-cell { min-width: 140px; }
+        .description { min-width: 170px; }
+        .title-cell img, .poster-placeholder { width: 36px; height: 54px; }
+      }
     `;
     this.shadowRoot.appendChild(style);
 
@@ -552,11 +559,16 @@ export class StreamingCatalogTable extends WebComponent {
           `title="IMDb rating">${it.imdb_rating.toFixed(1)}${votes}</td>`;
       }
       if (key === 'title') {
+        const initial = this.#esc((it.title || '?').trim().charAt(0).toUpperCase());
+        // onerror: sandboxed previews (e.g. chat attachments) block
+        // external images; fall back to the initial placeholder instead
+        // of a broken-image icon.
         const poster = it.poster
           ? `<img loading="lazy" src="${this.#esc(it.poster)}" alt="" ` +
-            `data-full="${this.#esc(it.poster_full || it.poster)}">`
-          : `<span class="poster-placeholder" aria-hidden="true">` +
-            `${this.#esc((it.title || '?').trim().charAt(0).toUpperCase())}</span>`;
+            `data-full="${this.#esc(it.poster_full || it.poster)}" ` +
+            `data-initial="${initial}" ` +
+            `onerror="this.outerHTML='<span class=poster-placeholder aria-hidden=true>'+this.dataset.initial+'</span>'">`
+          : `<span class="poster-placeholder" aria-hidden="true">${initial}</span>`;
         const label = this.#esc(it.title || '—');
         const title = it.url
           ? `<a href="${this.#esc(it.url)}" target="_blank" rel="noopener">${label}</a>`
