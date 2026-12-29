@@ -25,6 +25,7 @@ Produced by `tools/export-streaming-feed.py`; rendered by
       "poster_full": "https://…/w500/….jpg", // lightbox URL or null
       "url": "https://www.imdb.com/title/tt0111161/", // or null
       "services": ["Max", "Prime Video"],    // display names, feed order
+      "service_types": {"Max": ["flatrate"]}, // flatrate|free|ads per service
       "genres": ["Drama", "Crime"],
       "category": "movies",                  // movies | series |
                                              // animated-movies |

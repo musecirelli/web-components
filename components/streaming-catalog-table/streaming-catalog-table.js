@@ -567,8 +567,13 @@ export class StreamingCatalogTable extends WebComponent {
         return `<td>${typeof it.year === 'number' ? it.year : '—'}</td>`;
       }
       if (key === 'services') {
-        const badges = (it.services || [])
-          .map((s) => `<span class="badge">${this.#esc(s)}</span>`).join('');
+        const badges = (it.services || []).map((s) => {
+          const types = (it.service_types || {})[s] || [];
+          const suffix = types.includes('flatrate') ? ''
+            : types.includes('free') ? ' (free)'
+            : types.includes('ads') ? ' (ads)' : '';
+          return `<span class="badge">${this.#esc(s + suffix)}</span>`;
+        }).join('');
         return `<td>${badges || '—'}</td>`;
       }
       if (key === 'description') {

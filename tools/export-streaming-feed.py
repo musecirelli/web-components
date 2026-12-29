@@ -306,11 +306,16 @@ def build_feed(details, provider_ids, region, monetization, ratings,
             .get(region, {})
         )
         service_names = []
+        service_types = {}
         for mtype in monetization_types:
             for provider in providers.get(mtype, []) or []:
                 display = id_to_display.get(provider.get("provider_id"))
-                if display and display not in service_names:
-                    service_names.append(display)
+                if display:
+                    if display not in service_names:
+                        service_names.append(display)
+                    service_types.setdefault(display, [])
+                    if mtype not in service_types[display]:
+                        service_types[display].append(mtype)
         if not service_names:
             continue  # left the catalogs since discovery
         genres = [g["name"] for g in detail.get("genres", [])]
@@ -347,6 +352,7 @@ def build_feed(details, provider_ids, region, monetization, ratings,
             "poster_full": f"{POSTER_BASE}/w500{poster_path}" if poster_path else None,
             "url": f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None,
             "services": service_names,
+            "service_types": service_types,
             "genres": genres,
             "category": category,
             "original_language": original_language,
@@ -391,7 +397,7 @@ def main(argv=None):
     parser.add_argument("--region", default="US")
     parser.add_argument("--services", default=",".join(DEFAULT_SERVICES),
                         help="comma-separated TMDB provider names")
-    parser.add_argument("--monetization", default="flatrate",
+    parser.add_argument("--monetization", default="flatrate|free|ads",
                         help="TMDB monetization types, pipe-separated "
                              "(flatrate|free|ads|rent|buy)")
     parser.add_argument("--cache-dir",
