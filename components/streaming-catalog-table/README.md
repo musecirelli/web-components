@@ -30,7 +30,14 @@ source. `demo.html` runs on `sample-feed.json`; append
 - Text filter across title, description, genres, and services.
 - Service toggle chips (all on by default; a title shows when it is on
   at least one enabled service).
-- Movies/TV select, minimum-rating and minimum-votes selects. The vote
+- Tabs: All / Movies / Series / Animated Movies / Animated Series /
+  Anime, each with its title count. Categories are mutually exclusive —
+  anime (Japanese animation, movie or series) is its own tab and is
+  excluded from the animated tabs; Movies/Series are live-action.
+  Movies are English-only (original language), anime excepted;
+  foreign-language series are kept. Set the `tab` attribute for the
+  initial tab.
+- Minimum-rating and minimum-votes selects. The vote
   floor keeps obscure 10.0s with a handful of votes off the top.
 - Paged rendering (`page-size` attribute, default 50) — full US catalogs
   across the eight services run to roughly 45,000 unique titles.

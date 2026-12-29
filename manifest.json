@@ -316,7 +316,7 @@
    "groups": [
     "components"
    ],
-   "description": "Sortable/filterable streaming catalog table: IMDb rating, poster, services, description. Service chips, media-type and min-rating/min-votes filters, paged rendering."
+   "description": "Sortable/filterable streaming catalog table with All/Movies/Series/Animated Movies/Animated Series/Anime tabs (English-only movies, anime excepted): IMDb rating, poster, services, description, paged rendering."
   },
   {
    "id": "export-streaming-feed",

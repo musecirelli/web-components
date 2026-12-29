@@ -83,7 +83,7 @@ console.log('Test 3: service chip toggle filters to enabled services');
     `only Apple TV+ title remains (${t.length} rows)`);
 }
 
-console.log('Test 4: text filter + media type');
+console.log('Test 4: text filter + tabs');
 {
   const el = makeTable();
   const q = el.shadowRoot.getElementById('q');
@@ -94,12 +94,34 @@ console.log('Test 4: text filter + media type');
     'description search finds The Godfather');
   q.value = '';
   q.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-  const type = el.shadowRoot.getElementById('media-type');
-  type.value = 'tv';
-  type.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  const tab = (key) => el.shadowRoot.querySelector(`.tab[data-tab="${key}"]`);
+  tab('series').click();
   t = rows(el).map(titleOf);
-  assert(t.every((x) => !x.includes('Shawshank')), 'movies hidden in TV mode');
-  assert(t.some((x) => x.includes('Breaking Bad')), 'TV titles shown');
+  assert(t.every((x) => !x.includes('Shawshank')), 'movies hidden on Series tab');
+  assert(t.some((x) => x.includes('Breaking Bad')), 'series shown on Series tab');
+  assert(t.some((x) => x.includes('Dark')),
+    'foreign-language series kept (Dark, German)');
+  assert(!t.some((x) => x.includes('Avatar')),
+    'animated series not on live-action Series tab');
+  tab('animated-movies').click();
+  t = rows(el).map(titleOf);
+  assert(t.length === 1 && t[0].includes('Spider-Verse'),
+    'Animated Movies tab has only the English animated movie');
+  tab('animated-series').click();
+  t = rows(el).map(titleOf);
+  assert(t.length === 1 && t[0].includes('Avatar'),
+    'Animated Series tab has only Avatar');
+  tab('anime').click();
+  t = rows(el).map(titleOf);
+  assert(t.length === 2 && t.some((x) => x.includes('Spirited Away')) &&
+    t.some((x) => x.includes('Cowboy Bebop')),
+    'Anime tab has anime movie + series');
+  tab('movies').click();
+  t = rows(el).map(titleOf);
+  assert(!t.some((x) => x.includes('Spirited Away')),
+    'anime movie not on Movies tab');
+  assert(tab('all').textContent.includes(String(feed.items.length)),
+    'All tab shows total count');
 }
 
 console.log('Test 5: pagination respects page-size');
@@ -118,10 +140,43 @@ console.log('Test 6: header click sorts by title, click again reverses');
   const th = el.shadowRoot.querySelector('th[data-key="title"]');
   th.click();
   let t = rows(el).map(titleOf);
-  assert(t[0].includes('Breaking Bad'), `title asc first (${t[0].slice(0, 30)}…)`);
+  assert(t[0].includes('Avatar'), `title asc first (${t[0].slice(0, 30)}…)`);
   el.shadowRoot.querySelector('th[data-key="title"]').click();
   t = rows(el).map(titleOf);
   assert(t[0].includes('Unrated Sample Title'), 'title desc after second click');
+}
+
+console.log('Test 7: English-only movies, anime excepted (derived categories)');
+{
+  // No category stamps: component must derive from genres/language.
+  const custom = { services: [{ name: 'Netflix' }], items: [
+    { id: 'movie:1', title: 'Parasite-like', media_type: 'movie', year: 2019,
+      imdb_rating: 8.5, imdb_votes: 100000, services: ['Netflix'],
+      genres: ['Drama'], original_language: 'ko', origin_countries: ['KR'],
+      description: 'Korean live-action movie.' },
+    { id: 'movie:2', title: 'Anime Film', media_type: 'movie', year: 2001,
+      imdb_rating: 8.6, imdb_votes: 100000, services: ['Netflix'],
+      genres: ['Animation'], original_language: 'ja', origin_countries: ['JP'],
+      description: 'Japanese animated movie.' },
+    { id: 'movie:3', title: 'English Film', media_type: 'movie', year: 2000,
+      imdb_rating: 8.0, imdb_votes: 100000, services: ['Netflix'],
+      genres: ['Drama'], original_language: 'en', origin_countries: ['US'],
+      description: 'English movie.' },
+  ] };
+  document.body.innerHTML = '';
+  const el = document.createElement('streaming-catalog-table');
+  document.body.appendChild(el);
+  document.body.dispatchEvent(new CustomEvent('streaming:data', {
+    detail: { feed: custom }, bubbles: true, composed: true,
+  }));
+  let t = rows(el).map(titleOf);
+  assert(t.length === 2 && !t.some((x) => x.includes('Parasite')),
+    'non-English movie excluded even on All tab');
+  assert(t.some((x) => x.includes('Anime Film')), 'anime movie kept');
+  el.shadowRoot.querySelector('.tab[data-tab="anime"]').click();
+  t = rows(el).map(titleOf);
+  assert(t.length === 1 && t[0].includes('Anime Film'),
+    'derived anime category tabs correctly');
 }
 
 console.log(failures ? `\n${failures} failure(s)` : '\nAll tests passed');

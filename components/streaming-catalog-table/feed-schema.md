@@ -26,12 +26,21 @@ Produced by `tools/export-streaming-feed.py`; rendered by
       "url": "https://www.imdb.com/title/tt0111161/", // or null
       "services": ["Max", "Prime Video"],    // display names, feed order
       "genres": ["Drama", "Crime"],
+      "category": "movies",                  // movies | series |
+                                             // animated-movies |
+                                             // animated-series | anime
+      "original_language": "en",             // ISO 639-1, or null
+      "origin_countries": ["US"],            // ISO 3166-1 list
       "description": "Imprisoned banker Andy Dufresne …"
     }
   ]
 }
 ```
 
-Items are sorted by IMDb rating descending (votes descending as
+Categories are mutually exclusive: anime is Japanese animation (movie
+or series); Movies/Series are live-action. The exporter excludes
+non-English movies (anime excepted) unless `--include-foreign-movies`
+is passed; the component enforces the same rule for feeds that carry
+`original_language`. Items are sorted by IMDb rating descending (votes descending as
 tiebreak, unrated last) in the file; the component re-sorts client-side
 for its filters, so producers only need the fields above.

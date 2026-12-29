@@ -60,13 +60,17 @@ class DiscoverTest(unittest.TestCase):
 
 
 class BuildFeedTest(unittest.TestCase):
-    def detail(self, title, imdb_id, provider_ids, media="movie"):
+    def detail(self, title, imdb_id, provider_ids, media="movie",
+               genres=("Drama",), language="en", countries=("US",)):
         return {
             "title": title, "name": title,
             "release_date": "1994-09-23", "first_air_date": "2008-01-20",
             "imdb_id": imdb_id, "overview": f"About {title}.",
             "poster_path": "/p.jpg",
-            "genres": [{"name": "Drama"}],
+            "genres": [{"name": g} for g in genres],
+            "original_language": language,
+            "origin_country": list(countries),
+            "production_countries": [{"iso_3166_1": c} for c in countries],
             "watch/providers": {"results": {"US": {
                 "flatrate": [{"provider_id": pid} for pid in provider_ids],
                 "rent": [{"provider_id": 999}],
@@ -94,6 +98,38 @@ class BuildFeedTest(unittest.TestCase):
                          "https://image.tmdb.org/t/p/w185/p.jpg")
         counts = {s["name"]: s["count"] for s in feed["services"]}
         self.assertEqual(counts, {"Netflix": 2, "Prime Video": 1, "Max": 1})
+
+
+class CategoryTest(unittest.TestCase):
+    def test_categories_and_english_only_movies(self):
+        details = {
+            ("movie", 1): BuildFeedTest().detail(
+                "Korean Film", "tt1", [8], language="ko", countries=("KR",)),
+            ("movie", 2): BuildFeedTest().detail(
+                "Anime Film", "tt2", [8], genres=("Animation",),
+                language="ja", countries=("JP",)),
+            ("movie", 3): BuildFeedTest().detail(
+                "Toon Film", "tt3", [8], genres=("Animation",)),
+            ("tv", 4): BuildFeedTest().detail(
+                "German Series", "tt4", [8], media="tv",
+                language="de", countries=("DE",)),
+            ("tv", 5): BuildFeedTest().detail(
+                "Anime Series", "tt5", [8], media="tv",
+                genres=("Animation",), language="ja", countries=("JP",)),
+        }
+        feed = exporter.build_feed(details, {"Netflix": 8}, "US",
+                                   "flatrate", {})
+        by_title = {it["title"]: it["category"] for it in feed["items"]}
+        self.assertEqual(by_title, {
+            "Anime Film": "anime",
+            "Toon Film": "animated-movies",
+            "German Series": "series",
+            "Anime Series": "anime",
+        })  # Korean live-action movie excluded by English-only rule
+        feed_all = exporter.build_feed(details, {"Netflix": 8}, "US",
+                                       "flatrate", {},
+                                       english_movies_only=False)
+        self.assertEqual(len(feed_all["items"]), 5)
 
 
 class ResolveProvidersTest(unittest.TestCase):

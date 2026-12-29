@@ -18,9 +18,16 @@
  *                  tens of thousands of titles, so rendering is paged)
  *   event-source - inherited (defaults resolve to this element's parent)
  *
+ * Tabs: All / Movies / Series / Animated Movies / Animated Series /
+ * Anime. Categories are mutually exclusive: anime (Japanese animation,
+ * movie or series) gets its own tab and is excluded from the animated
+ * tabs; the Movies/Series tabs are live-action. Movies are English-only
+ * (original_language "en"), with anime the one exception;
+ * foreign-language series are kept.
+ *
  * Toolbar: text filter (title/description/genres), service toggle chips
- * (a title shows when it is on at least one enabled service), media-type
- * select, minimum IMDb rating and minimum vote-count selects. The vote
+ * (a title shows when it is on at least one enabled service), minimum
+ * IMDb rating and minimum vote-count selects. The vote
  * floor matters: sorted by raw rating alone, the top of the table fills
  * with obscure 10.0s backed by a handful of votes.
  *
@@ -43,6 +50,15 @@ import { WebComponent } from '../../shared/component-base.js';
 const GZIP_MAGIC_1 = 0x1f;
 const GZIP_MAGIC_2 = 0x8b;
 
+const TABS = [
+  { key: 'all', label: 'All' },
+  { key: 'movies', label: 'Movies' },
+  { key: 'series', label: 'Series' },
+  { key: 'animated-movies', label: 'Animated Movies' },
+  { key: 'animated-series', label: 'Animated Series' },
+  { key: 'anime', label: 'Anime' },
+];
+
 const COLUMNS = [
   { key: 'imdb_rating', label: 'IMDb' },
   { key: 'title', label: 'Title' },
@@ -53,7 +69,7 @@ const COLUMNS = [
 
 export class StreamingCatalogTable extends WebComponent {
   static get observedAttributes() {
-    return ['src'];
+    return ['src', 'tab'];
   }
 
   #feed = null;
@@ -62,7 +78,7 @@ export class StreamingCatalogTable extends WebComponent {
   #sortKeys = [{ key: 'imdb_rating', dir: -1 }];
   #query = '';
   #enabledServices = null; // Set of service names; null = all enabled
-  #mediaType = 'all';
+  #tab = 'all';
   #minRating = 0;
   #minVotes = 0;
   #shown = 50;
@@ -85,6 +101,12 @@ export class StreamingCatalogTable extends WebComponent {
   attributeChangedCallback(name, oldValue, newValue) {
     if (name === 'src' && oldValue !== newValue && this.isConnected) {
       this.#load();
+    }
+    if (name === 'tab' && oldValue !== newValue && this.#feed) {
+      this.#tab = TABS.some((t) => t.key === newValue) ? newValue : 'all';
+      this.#shown = this.#pageSize();
+      this.#renderTabs();
+      this.#renderTable();
     }
   }
 
@@ -138,7 +160,8 @@ export class StreamingCatalogTable extends WebComponent {
     this.#sortKeys = [{ key: 'imdb_rating', dir: -1 }];
     this.#query = '';
     this.#enabledServices = null;
-    this.#mediaType = 'all';
+    this.#tab = TABS.some((t) => t.key === this.getAttribute('tab'))
+      ? this.getAttribute('tab') : 'all';
     this.#minRating = 0;
     this.#minVotes = 0;
     this.#shown = this.#pageSize();
@@ -160,16 +183,39 @@ export class StreamingCatalogTable extends WebComponent {
     return [...names].filter(Boolean);
   }
 
+  // -- categories ---------------------------------------------------------
+  // The exporter stamps `category` on each item; derive it when absent so
+  // older/hand-made feeds still tab correctly.
+
+  #categoryOf(it) {
+    if (it.category) return it.category;
+    const animated = (it.genres || []).includes('Animation');
+    const japanese = it.original_language === 'ja' ||
+      (it.origin_countries || []).includes('JP');
+    if (animated && japanese) return 'anime';
+    if (it.media_type === 'tv') return animated ? 'animated-series' : 'series';
+    return animated ? 'animated-movies' : 'movies';
+  }
+
+  /** Movies are English-only; anime is the exception. Series unrestricted. */
+  #passesLanguageRule(it) {
+    if (it.media_type !== 'movie') return true;
+    if (this.#categoryOf(it) === 'anime') return true;
+    // Unknown language (old feeds) passes rather than vanishing.
+    return !it.original_language || it.original_language === 'en';
+  }
+
   #visibleItems() {
     if (!this.#feed || !Array.isArray(this.#feed.items)) return [];
     const q = this.#query.trim().toLowerCase();
     return this.#feed.items
       .filter((it) => {
+        if (!this.#passesLanguageRule(it)) return false;
+        if (this.#tab !== 'all' && this.#categoryOf(it) !== this.#tab) return false;
         if (this.#enabledServices &&
             !(it.services || []).some((s) => this.#enabledServices.has(s))) {
           return false;
         }
-        if (this.#mediaType !== 'all' && it.media_type !== this.#mediaType) return false;
         if (this.#minRating > 0 &&
             !(typeof it.imdb_rating === 'number' && it.imdb_rating >= this.#minRating)) {
           return false;
@@ -177,7 +223,7 @@ export class StreamingCatalogTable extends WebComponent {
         if (this.#minVotes > 0 && !((it.imdb_votes || 0) >= this.#minVotes)) return false;
         if (q) {
           const hay = [it.title, it.description, it.year, it.media_type,
-            ...(it.genres || []), ...(it.services || [])]
+            this.#categoryOf(it), ...(it.genres || []), ...(it.services || [])]
             .join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
@@ -227,6 +273,19 @@ export class StreamingCatalogTable extends WebComponent {
         border: 1px solid var(--streaming-border, #ccc); border-radius: 6px; }
       .toolbar select { padding: 6px 8px; border: 1px solid var(--streaming-border, #ccc);
         border-radius: 6px; background: transparent; color: inherit; }
+      .tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 8px 0 0;
+        border-bottom: 2px solid var(--streaming-border, #e0e0e0); }
+      .tab { font: inherit; font-size: 14px; padding: 7px 14px; cursor: pointer;
+        background: transparent; color: var(--streaming-muted, #666);
+        border: 1px solid transparent; border-bottom: none;
+        border-radius: 8px 8px 0 0; margin-bottom: -2px; }
+      .tab:hover { color: inherit; }
+      .tab[aria-selected="true"] { color: var(--streaming-accent, #1a73e8);
+        font-weight: 700; border-color: var(--streaming-border, #e0e0e0);
+        border-bottom: 2px solid var(--streaming-tab-bg, #fff);
+        background: var(--streaming-tab-bg, #fff); }
+      .tab .tab-count { font-size: 11px; font-weight: 400;
+        color: var(--streaming-muted, #666); margin-left: 5px; }
       .chips { display: flex; flex-wrap: wrap; gap: 6px; }
       .chip { padding: 4px 10px; border: 1px solid var(--streaming-border, #ccc);
         border-radius: 999px; background: var(--streaming-chip-bg, #fff);
@@ -280,13 +339,9 @@ export class StreamingCatalogTable extends WebComponent {
     const wrap = document.createElement('div');
     wrap.innerHTML = `
       <slot name="header"></slot>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Catalog category"></div>
       <div class="toolbar">
         <input type="search" id="q" placeholder="Filter titles…" aria-label="Filter titles">
-        <select id="media-type" aria-label="Media type">
-          <option value="all">Movies + TV</option>
-          <option value="movie">Movies</option>
-          <option value="tv">TV</option>
-        </select>
         <select id="min-rating" aria-label="Minimum IMDb rating">
           <option value="0">Any rating</option>
           <option value="6">IMDb ≥ 6.0</option>
@@ -321,11 +376,6 @@ export class StreamingCatalogTable extends WebComponent {
     const resetPage = () => { this.#shown = this.#pageSize(); };
     this.shadowRoot.getElementById('q').addEventListener('input', (e) => {
       this.#query = e.target.value;
-      resetPage();
-      this.#renderTable();
-    });
-    this.shadowRoot.getElementById('media-type').addEventListener('change', (e) => {
-      this.#mediaType = e.target.value;
       resetPage();
       this.#renderTable();
     });
@@ -401,7 +451,38 @@ export class StreamingCatalogTable extends WebComponent {
       });
       chips.appendChild(b);
     }
+    this.#renderTabs();
     this.#renderTable();
+  }
+
+  #renderTabs() {
+    const box = this.shadowRoot.getElementById('tabs');
+    if (!box || !this.#feed) return;
+    const counts = { all: 0 };
+    for (const it of this.#feed.items || []) {
+      if (!this.#passesLanguageRule(it)) continue;
+      counts.all++;
+      const cat = this.#categoryOf(it);
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    box.innerHTML = '';
+    for (const tab of TABS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.setAttribute('role', 'tab');
+      b.dataset.tab = tab.key;
+      b.setAttribute('aria-selected', String(this.#tab === tab.key));
+      b.innerHTML = `${this.#esc(tab.label)}` +
+        `<span class="tab-count">${(counts[tab.key] || 0).toLocaleString()}</span>`;
+      b.addEventListener('click', () => {
+        this.#tab = tab.key;
+        this.#shown = this.#pageSize();
+        this.#renderTabs();
+        this.#renderTable();
+      });
+      box.appendChild(b);
+    }
   }
 
   #sortIndicator(key) {

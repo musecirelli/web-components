@@ -277,7 +277,23 @@ def load_imdb_ratings(cache_dir, opener=None):
     return ratings
 
 
-def build_feed(details, provider_ids, region, monetization, ratings):
+def category_of(media_type, genres, original_language, origin_countries):
+    """Mutually exclusive tab category for a title.
+
+    Anime (Japanese animation, movie or series) is its own category and
+    is excluded from the animated tabs; Movies/Series are live-action.
+    """
+    animated = "Animation" in genres
+    japanese = original_language == "ja" or "JP" in origin_countries
+    if animated and japanese:
+        return "anime"
+    if media_type == "tv":
+        return "animated-series" if animated else "series"
+    return "animated-movies" if animated else "movies"
+
+
+def build_feed(details, provider_ids, region, monetization, ratings,
+               english_movies_only=True):
     """Assemble feed items from TMDB details + IMDb ratings."""
     id_to_display = {
         pid: DISPLAY_NAMES.get(name, name) for name, pid in provider_ids.items()
@@ -297,6 +313,19 @@ def build_feed(details, provider_ids, region, monetization, ratings):
                     service_names.append(display)
         if not service_names:
             continue  # left the catalogs since discovery
+        genres = [g["name"] for g in detail.get("genres", [])]
+        original_language = detail.get("original_language")
+        origin_countries = detail.get("origin_country") or [
+            c.get("iso_3166_1") for c in detail.get("production_countries", [])
+        ]
+        category = category_of(media_type, genres, original_language,
+                               origin_countries)
+        # Movies are English-only; anime is the exception. Series of any
+        # original language are kept.
+        if (english_movies_only and media_type == "movie"
+                and category != "anime"
+                and original_language not in (None, "en")):
+            continue
         service_names.sort(
             key=lambda n: list(id_to_display.values()).index(n)
             if n in id_to_display.values() else 99)
@@ -318,7 +347,10 @@ def build_feed(details, provider_ids, region, monetization, ratings):
             "poster_full": f"{POSTER_BASE}/w500{poster_path}" if poster_path else None,
             "url": f"https://www.imdb.com/title/{imdb_id}/" if imdb_id else None,
             "services": service_names,
-            "genres": [g["name"] for g in detail.get("genres", [])],
+            "genres": genres,
+            "category": category,
+            "original_language": original_language,
+            "origin_countries": origin_countries,
             "description": detail.get("overview") or "",
         })
     # IMDb rating desc, votes desc; unrated last.
@@ -365,6 +397,9 @@ def main(argv=None):
     parser.add_argument("--cache-dir",
                         default=str(Path.home() / ".cache" / "streaming-catalog"))
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--include-foreign-movies", action="store_true",
+                        help="keep non-English movies (default: English-only "
+                             "movies, anime excepted; series unrestricted)")
     parser.add_argument("--limit", type=int, default=None,
                         help="cap titles per provider/media type (smoke test)")
     args = parser.parse_args(argv)
@@ -395,7 +430,8 @@ def main(argv=None):
         cache.close()
     ratings = load_imdb_ratings(args.cache_dir)
     feed = build_feed(details, provider_ids, args.region,
-                      args.monetization, ratings)
+                      args.monetization, ratings,
+                      english_movies_only=not args.include_foreign_movies)
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
