@@ -1,4 +1,2 @@
 node_modules/
 .agents/
-components/streaming-catalog-table/feed.json
-components/streaming-catalog-table/feed.json.gz
