@@ -63,6 +63,7 @@ const COLUMNS = [
   { key: 'imdb_rating', label: 'IMDb' },
   { key: 'title', label: 'Title' },
   { key: 'year', label: 'Year' },
+  { key: 'genres', label: 'Genre' },
   { key: 'services', label: 'Available on' },
   { key: 'description', label: 'Description', sortable: false },
 ];
@@ -78,6 +79,7 @@ export class StreamingCatalogTable extends WebComponent {
   #sortKeys = [{ key: 'imdb_rating', dir: -1 }];
   #query = '';
   #enabledServices = null; // Set of service names; null = all enabled
+  #enabledGenres = null; // Set of genre names; null = all enabled
   #tab = 'all';
   #minRating = 0;
   #minVotes = 0;
@@ -160,6 +162,7 @@ export class StreamingCatalogTable extends WebComponent {
     this.#sortKeys = [{ key: 'imdb_rating', dir: -1 }];
     this.#query = '';
     this.#enabledServices = null;
+    this.#enabledGenres = null;
     this.#tab = TABS.some((t) => t.key === this.getAttribute('tab'))
       ? this.getAttribute('tab') : 'all';
     this.#minRating = 0;
@@ -219,6 +222,12 @@ export class StreamingCatalogTable extends WebComponent {
             !(it.services || []).some((s) => this.#enabledServices.has(s))) {
           return false;
         }
+        // Genre toggles are OR, like services. Genre-less titles pass:
+        // unknown genre is not an excluded genre.
+        if (this.#enabledGenres && (it.genres || []).length &&
+            !it.genres.some((g) => this.#enabledGenres.has(g))) {
+          return false;
+        }
         if (this.#minRating > 0 &&
             !(typeof it.imdb_rating === 'number' && it.imdb_rating >= this.#minRating)) {
           return false;
@@ -242,6 +251,7 @@ export class StreamingCatalogTable extends WebComponent {
     if (key === 'title') return (item.title || '').toLowerCase();
     if (key === 'year') return typeof item.year === 'number' ? item.year : null;
     if (key === 'services') return (item.services || []).length;
+    if (key === 'genres') return ((item.genres || [])[0] || '').toLowerCase();
     return '';
   }
 
@@ -324,6 +334,26 @@ export class StreamingCatalogTable extends WebComponent {
         border-radius: 999px; background: var(--streaming-badge-bg, #e8f0fe);
         color: var(--streaming-badge-fg, #1a73e8); white-space: nowrap; }
       .description { min-width: 260px; max-width: 560px; }
+      .genre-cell { min-width: 130px; max-width: 210px; }
+      .gtag { display: inline-block; font-size: 11px; padding: 1px 7px;
+        margin: 1px 2px 1px 0; border-radius: 999px; cursor: pointer;
+        background: var(--streaming-genre-bg, #f3e8fd);
+        color: var(--streaming-genre-fg, #6b21a8); white-space: nowrap; }
+      .gtag.off { opacity: 0.45; text-decoration: line-through; }
+      .gtag.more { background: transparent; color: var(--streaming-muted, #666);
+        border: 1px dashed var(--streaming-border, #ccc); cursor: default; }
+      /* Extra genres stay hidden until hover/focus on the cell, so rows
+         keep a uniform height; the +n tag signals there are more. */
+      .genre-cell .extra { display: none; }
+      .genre-cell:hover .extra, .genre-cell:focus-within .extra {
+        display: inline-block; }
+      .genre-cell:hover .gtag.more, .genre-cell:focus-within .gtag.more {
+        display: none; }
+      details.genres { margin: 4px 0; }
+      details.genres summary { cursor: pointer; font-size: 13px;
+        color: var(--streaming-muted, #666); padding: 4px 0; }
+      details.genres .chips { margin-top: 6px; }
+      .chip .chip-count { font-size: 11px; opacity: 0.75; margin-left: 4px; }
       .status { padding: 24px; text-align: center; color: var(--streaming-muted, #666); }
       .foot { display: flex; justify-content: space-between; align-items: center;
         padding-top: 10px; font-size: 13px; color: var(--streaming-muted, #666); }
@@ -370,6 +400,10 @@ export class StreamingCatalogTable extends WebComponent {
         <span class="meta" id="count"></span>
       </div>
       <div class="toolbar"><div class="chips" id="services"></div></div>
+      <details class="genres" id="genre-box">
+        <summary id="genre-summary">Genres</summary>
+        <div class="chips" id="genres"></div>
+      </details>
       <div class="meta" id="generated"></div>
       <div class="table-wrap"><div id="body"></div></div>
       <div class="foot">
@@ -461,8 +495,50 @@ export class StreamingCatalogTable extends WebComponent {
       });
       chips.appendChild(b);
     }
+    this.#renderGenreChips();
     this.#renderTabs();
     this.#renderTable();
+  }
+
+  #genreCounts() {
+    const counts = new Map();
+    for (const it of this.#feed.items || []) {
+      for (const g of it.genres || []) counts.set(g, (counts.get(g) || 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }
+
+  #toggleGenre(name) {
+    if (!this.#enabledGenres) {
+      this.#enabledGenres = new Set(this.#genreCounts().map(([g]) => g));
+    }
+    if (this.#enabledGenres.has(name)) this.#enabledGenres.delete(name);
+    else this.#enabledGenres.add(name);
+    this.#shown = this.#pageSize();
+    this.#renderGenreChips();
+    this.#renderTable();
+  }
+
+  #renderGenreChips() {
+    const box = this.shadowRoot.getElementById('genres');
+    if (!box || !this.#feed) return;
+    const counts = this.#genreCounts();
+    const off = this.#enabledGenres
+      ? counts.filter(([g]) => !this.#enabledGenres.has(g)).length : 0;
+    this.shadowRoot.getElementById('genre-summary').textContent =
+      `Genres (${counts.length})` + (off ? ` — ${off} off` : '');
+    box.innerHTML = '';
+    for (const [name, count] of counts) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.dataset.genre = name;
+      b.innerHTML = `${this.#esc(name)}<span class="chip-count">${count.toLocaleString()}</span>`;
+      b.setAttribute('aria-pressed',
+        String(!this.#enabledGenres || this.#enabledGenres.has(name)));
+      b.addEventListener('click', () => this.#toggleGenre(name));
+      box.appendChild(b);
+    }
   }
 
   #renderTabs() {
@@ -512,12 +588,12 @@ export class StreamingCatalogTable extends WebComponent {
         this.#sortKeys[0].dir *= -1;
       } else {
         // Ratings/years read best descending first; titles ascending.
-        this.#sortKeys = [{ key, dir: key === 'title' ? 1 : -1 }];
+        this.#sortKeys = [{ key, dir: (key === 'title' || key === 'genres') ? 1 : -1 }];
       }
     } else if (existing >= 0) {
       this.#sortKeys[existing].dir *= -1;
     } else {
-      this.#sortKeys.push({ key, dir: key === 'title' ? 1 : -1 });
+      this.#sortKeys.push({ key, dir: (key === 'title' || key === 'genres') ? 1 : -1 });
     }
     this.#shown = this.#pageSize();
     this.#renderTable();
@@ -581,6 +657,24 @@ export class StreamingCatalogTable extends WebComponent {
       if (key === 'year') {
         return `<td>${typeof it.year === 'number' ? it.year : '—'}</td>`;
       }
+      if (key === 'genres') {
+        const genres = it.genres || [];
+        if (!genres.length) return '<td class="genre-cell">—</td>';
+        const tag = (g, extra) => {
+          const off = this.#enabledGenres && !this.#enabledGenres.has(g);
+          return `<span class="gtag${extra ? ' extra' : ''}${off ? ' off' : ''}" ` +
+            `data-genre="${this.#esc(g)}" tabindex="0" ` +
+            `title="Toggle ${this.#esc(g)}">${this.#esc(g)}</span>`;
+        };
+        const shown = genres.slice(0, 2).map((g) => tag(g, false)).join('');
+        const rest = genres.slice(2);
+        const more = rest.length
+          ? `<span class="gtag more">+${rest.length}</span>` +
+            rest.map((g) => tag(g, true)).join('')
+          : '';
+        return `<td class="genre-cell" title="${this.#esc(genres.join(', '))}">` +
+          `${shown}${more}</td>`;
+      }
       if (key === 'services') {
         const badges = (it.services || []).map((s) => {
           const types = (it.service_types || {})[s] || [];
@@ -608,6 +702,9 @@ export class StreamingCatalogTable extends WebComponent {
     html += '</tbody></table>';
     body.innerHTML = html;
 
+    body.querySelectorAll('.gtag[data-genre]').forEach((el) => {
+      el.addEventListener('click', () => this.#toggleGenre(el.dataset.genre));
+    });
     body.querySelectorAll('th.sortable').forEach((el) => {
       const go = (evt) => this.#onHeaderSort(el.getAttribute('data-key'), evt || {});
       el.addEventListener('click', go);

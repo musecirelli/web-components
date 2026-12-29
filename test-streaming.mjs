@@ -187,5 +187,39 @@ console.log('Test 7: English-only movies, anime excepted (derived categories)');
     'derived anime category tabs correctly');
 }
 
+console.log('Test: genre column, chips, toggle filtering, hover extras');
+{
+  const el = makeTable();
+  const headers = [...el.shadowRoot.querySelectorAll('th')].map((h) => h.textContent);
+  assert(headers.some((h) => h.includes('Genre')), 'Genre column present');
+  const chips = [...el.shadowRoot.querySelectorAll('#genres .chip')];
+  assert(chips.length === 12, `12 genre chips from sample feed (got ${chips.length})`);
+  assert(el.shadowRoot.getElementById('genre-summary').textContent.includes('Genres (12)'),
+    'genre summary shows count');
+  // Dark has 3 genres: 2 shown + +1 extra hidden until hover.
+  const bb = rows(el).find((r) => titles(el)[rows(el).indexOf(r)] === 'Dark');
+  const cell = bb.querySelector('.genre-cell');
+  assert(cell.querySelectorAll('.gtag:not(.extra):not(.more)').length === 2,
+    'two genre tags shown inline');
+  assert(cell.querySelector('.gtag.more').textContent === '+1',
+    '+1 tag signals hidden genres');
+  assert(cell.querySelectorAll('.gtag.extra').length === 1,
+    'extra genre present for hover reveal');
+  // Toggle Drama off via chip: Drama-only titles vanish, multi-genre stay.
+  const before = rows(el).length;
+  chips.find((c) => c.dataset.genre === 'Drama').click();
+  const after = rows(el).map(titleOf);
+  assert(after.length < before, 'toggling Drama off filters rows');
+  assert(after.some((x) => x.includes('Breaking Bad')),
+    'multi-genre title stays via Crime (OR logic)');
+  assert(el.shadowRoot.getElementById('genre-summary').textContent.includes('1 off'),
+    'summary reports 1 genre off');
+  // Toggle back on via a genre tag in the table.
+  const tag = el.shadowRoot.querySelector('.gtag[data-genre="Crime"]');
+  tag.click();
+  assert(el.shadowRoot.getElementById('genre-summary').textContent.includes('2 off'),
+    'clicking a table genre tag toggles it too');
+}
+
 console.log(failures ? `\n${failures} failure(s)` : '\nAll tests passed');
 process.exit(failures ? 1 : 0);
