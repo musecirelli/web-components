@@ -6,7 +6,7 @@
   "name": "web-components",
   "private": true,
   "scripts": {
-    "test": "node test.mjs && node test-spending.mjs && node test-dealwatch.mjs"
+    "test": "node test.mjs && node test-spending.mjs && node test-dealwatch.mjs && node test-streaming.mjs"
   },
   "type": "module"
 }

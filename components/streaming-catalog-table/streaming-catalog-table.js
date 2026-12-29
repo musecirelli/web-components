@@ -1,0 +1,526 @@
+/**
+ * <streaming-catalog-table> — streaming-service catalogs in one table,
+ * ordered by IMDb rating.
+ *
+ * The component is data-source agnostic: it renders a feed JSON (schema in
+ * feed-schema.md) produced by tools/export-streaming-feed.py or any other
+ * exporter that emits the same shape. One row per title, deduplicated
+ * across services: IMDb rating (+ vote count), poster + title, the
+ * services it is available on, and the description.
+ *
+ *   <streaming-catalog-table src="./feed.json.gz"></streaming-catalog-table>
+ *
+ * Attributes:
+ *   src          - URL of the feed to load (plain .json or .json.gz; gzip
+ *                  is detected by magic bytes, since GH Pages doesn't
+ *                  send Content-Encoding)
+ *   page-size    - rows rendered per page (default 50; catalogs run to
+ *                  tens of thousands of titles, so rendering is paged)
+ *   event-source - inherited (defaults resolve to this element's parent)
+ *
+ * Toolbar: text filter (title/description/genres), service toggle chips
+ * (a title shows when it is on at least one enabled service), media-type
+ * select, minimum IMDb rating and minimum vote-count selects. The vote
+ * floor matters: sorted by raw rating alone, the top of the table fills
+ * with obscure 10.0s backed by a handful of votes.
+ *
+ * Sorting: click a header to sort (click again to reverse); Ctrl/Cmd+click
+ * adds columns to a multi-column sort. Default: IMDb rating descending,
+ * vote count descending as the tiebreak. Unrated titles sort last.
+ *
+ * A page can also push data directly by dispatching `streaming:data`
+ * with `{ feed }` on the component's event source (its parent by default).
+ *
+ * Emits: `streaming:data` ({ feed }) on load; `streaming:error`
+ *        ({ error }) on fetch/parse failure. Both bubble and are composed.
+ *
+ * Slots:
+ *   <slot name="header"> — rendered above the toolbar
+ *   <slot name="footer"> — rendered below the table (attribution etc.)
+ */
+import { WebComponent } from '../../shared/component-base.js';
+
+const GZIP_MAGIC_1 = 0x1f;
+const GZIP_MAGIC_2 = 0x8b;
+
+const COLUMNS = [
+  { key: 'imdb_rating', label: 'IMDb' },
+  { key: 'title', label: 'Title' },
+  { key: 'year', label: 'Year' },
+  { key: 'services', label: 'Available on' },
+  { key: 'description', label: 'Description', sortable: false },
+];
+
+export class StreamingCatalogTable extends WebComponent {
+  static get observedAttributes() {
+    return ['src'];
+  }
+
+  #feed = null;
+  #loadToken = 0; // generation counter: stale #load() calls bail out
+  #pendingSrc = null; // src currently being fetched (dedupes double-load)
+  #sortKeys = [{ key: 'imdb_rating', dir: -1 }];
+  #query = '';
+  #enabledServices = null; // Set of service names; null = all enabled
+  #mediaType = 'all';
+  #minRating = 0;
+  #minVotes = 0;
+  #shown = 50;
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' });
+    this.#renderShell();
+    this.on('streaming:data', (e) => {
+      if (e.target === this || !e.detail || !e.detail.feed) return;
+      this.#setFeed(e.detail.feed);
+    });
+  }
+
+  connectedCallback() {
+    this.#shown = this.#pageSize();
+    this.#load();
+  }
+
+  attributeChangedCallback(name, oldValue, newValue) {
+    if (name === 'src' && oldValue !== newValue && this.isConnected) {
+      this.#load();
+    }
+  }
+
+  #pageSize() {
+    const n = parseInt(this.getAttribute('page-size'), 10);
+    return Number.isFinite(n) && n > 0 ? n : 50;
+  }
+
+  // -- data loading -------------------------------------------------------
+
+  async #load() {
+    const src = this.getAttribute('src');
+    if (!src) {
+      this.#showStatus('No feed configured (missing src attribute).');
+      return;
+    }
+    if (this.#pendingSrc === src) return;
+    const token = ++this.#loadToken;
+    this.#pendingSrc = src;
+    this.#showStatus('Loading catalog…');
+    try {
+      const res = await fetch(src);
+      if (token !== this.#loadToken) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading ${src}`);
+      let buf = new Uint8Array(await res.arrayBuffer());
+      if (token !== this.#loadToken) return;
+      if (buf.length >= 2 && buf[0] === GZIP_MAGIC_1 && buf[1] === GZIP_MAGIC_2) {
+        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        buf = new Uint8Array(await new Response(stream).arrayBuffer());
+        if (token !== this.#loadToken) return;
+      }
+      const feed = JSON.parse(new TextDecoder().decode(buf));
+      this.#setFeed(feed);
+      this.emit('streaming:data', { feed });
+    } catch (err) {
+      if (token !== this.#loadToken) return;
+      this.#showStatus(`Could not load feed: ${err.message}`);
+      this.emit('streaming:error', { error: String((err && err.message) || err) });
+    } finally {
+      if (token === this.#loadToken) this.#pendingSrc = null;
+    }
+  }
+
+  /** Re-fetch the current src. */
+  refresh() {
+    return this.#load();
+  }
+
+  #setFeed(feed) {
+    this.#feed = feed;
+    this.#sortKeys = [{ key: 'imdb_rating', dir: -1 }];
+    this.#query = '';
+    this.#enabledServices = null;
+    this.#mediaType = 'all';
+    this.#minRating = 0;
+    this.#minVotes = 0;
+    this.#shown = this.#pageSize();
+    this.#render();
+  }
+
+  // -- filtering / sorting --------------------------------------------------
+
+  #serviceNames() {
+    const names = new Set();
+    for (const s of this.#feed.services || []) {
+      names.add(typeof s === 'string' ? s : s.name);
+    }
+    if (!names.size) {
+      for (const it of this.#feed.items || []) {
+        for (const s of it.services || []) names.add(s);
+      }
+    }
+    return [...names].filter(Boolean);
+  }
+
+  #visibleItems() {
+    if (!this.#feed || !Array.isArray(this.#feed.items)) return [];
+    const q = this.#query.trim().toLowerCase();
+    return this.#feed.items
+      .filter((it) => {
+        if (this.#enabledServices &&
+            !(it.services || []).some((s) => this.#enabledServices.has(s))) {
+          return false;
+        }
+        if (this.#mediaType !== 'all' && it.media_type !== this.#mediaType) return false;
+        if (this.#minRating > 0 &&
+            !(typeof it.imdb_rating === 'number' && it.imdb_rating >= this.#minRating)) {
+          return false;
+        }
+        if (this.#minVotes > 0 && !((it.imdb_votes || 0) >= this.#minVotes)) return false;
+        if (q) {
+          const hay = [it.title, it.description, it.year, it.media_type,
+            ...(it.genres || []), ...(it.services || [])]
+            .join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => this.#compare(a, b));
+  }
+
+  #cellValue(item, key) {
+    if (key === 'imdb_rating') {
+      return typeof item.imdb_rating === 'number' ? item.imdb_rating : null;
+    }
+    if (key === 'title') return (item.title || '').toLowerCase();
+    if (key === 'year') return typeof item.year === 'number' ? item.year : null;
+    if (key === 'services') return (item.services || []).length;
+    return '';
+  }
+
+  #compare(a, b) {
+    for (const { key, dir } of this.#sortKeys) {
+      const va = this.#cellValue(a, key);
+      const vb = this.#cellValue(b, key);
+      // Missing values always sort last, in either direction.
+      if (va === null && vb === null) continue;
+      if (va === null) return 1;
+      if (vb === null) return -1;
+      const cmp = typeof va === 'number' && typeof vb === 'number'
+        ? va - vb
+        : String(va).localeCompare(String(vb));
+      if (cmp !== 0) return cmp * dir;
+    }
+    // Stable, meaningful tiebreaks: more votes first, then title.
+    const votes = (b.imdb_votes || 0) - (a.imdb_votes || 0);
+    if (votes !== 0) return votes;
+    return String(a.title || '').localeCompare(String(b.title || ''));
+  }
+
+  // -- rendering ------------------------------------------------------------
+
+  #renderShell() {
+    const style = document.createElement('style');
+    style.textContent = `
+      :host { display: block; font-family: system-ui, -apple-system, sans-serif; }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        margin: 8px 0; }
+      .toolbar input[type="search"] { flex: 1 1 200px; padding: 6px 10px;
+        border: 1px solid var(--streaming-border, #ccc); border-radius: 6px; }
+      .toolbar select { padding: 6px 8px; border: 1px solid var(--streaming-border, #ccc);
+        border-radius: 6px; background: transparent; color: inherit; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip { padding: 4px 10px; border: 1px solid var(--streaming-border, #ccc);
+        border-radius: 999px; background: var(--streaming-chip-bg, #fff);
+        cursor: pointer; font-size: 13px; }
+      .chip[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+      .chip[aria-pressed="true"] { background: var(--streaming-accent, #1a73e8);
+        color: #fff; border-color: var(--streaming-accent, #1a73e8); }
+      .meta { color: var(--streaming-muted, #666); font-size: 13px; }
+      .table-wrap { overflow-x: auto; }
+      table { border-collapse: collapse; width: 100%; font-size: 14px; }
+      th, td { padding: 8px 10px; border-bottom: 1px solid var(--streaming-border, #e0e0e0);
+        text-align: left; vertical-align: top; }
+      th { white-space: nowrap; user-select: none; }
+      th.sortable { cursor: pointer; }
+      th.sortable:hover { text-decoration: underline; }
+      .sort-prio { font-size: 11px; color: var(--streaming-muted, #666); }
+      .rating { font-weight: 700; text-align: center; white-space: nowrap;
+        border-radius: 4px; }
+      .votes { display: block; font-weight: 400; font-size: 11px;
+        color: var(--streaming-muted, #666); }
+      .title-cell { display: flex; gap: 10px; align-items: flex-start; min-width: 200px; }
+      .title-cell img { width: 46px; height: 69px; object-fit: cover;
+        border: 1px solid var(--streaming-border, #e0e0e0); border-radius: 4px;
+        background: #fff; flex: none; cursor: zoom-in; }
+      .poster-placeholder { width: 46px; height: 69px; flex: none;
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--streaming-border, #e0e0e0); border-radius: 4px;
+        background: var(--streaming-placeholder-bg, #f1f3f4);
+        color: var(--streaming-muted, #666); font-weight: 700; font-size: 15px; }
+      .title-cell a { color: inherit; font-weight: 600; }
+      .sub { color: var(--streaming-muted, #666); font-size: 12px; margin-top: 2px; }
+      .badge { display: inline-block; font-size: 11px; padding: 1px 7px; margin: 1px 2px 1px 0;
+        border-radius: 999px; background: var(--streaming-badge-bg, #e8f0fe);
+        color: var(--streaming-badge-fg, #1a73e8); white-space: nowrap; }
+      .description { min-width: 260px; max-width: 560px; }
+      .status { padding: 24px; text-align: center; color: var(--streaming-muted, #666); }
+      .foot { display: flex; justify-content: space-between; align-items: center;
+        padding-top: 10px; font-size: 13px; color: var(--streaming-muted, #666); }
+      .foot button { font: inherit; font-size: 13px; padding: 6px 12px;
+        border-radius: 8px; border: 1px solid var(--streaming-border, #ccc);
+        background: transparent; cursor: pointer; color: inherit; }
+      .lightbox { position: fixed; inset: 0; z-index: 9999; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(0,0,0,.8); cursor: zoom-out; }
+      .lightbox.open { display: flex; }
+      .lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain;
+        background: #fff; border-radius: 8px; }
+    `;
+    this.shadowRoot.appendChild(style);
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <slot name="header"></slot>
+      <div class="toolbar">
+        <input type="search" id="q" placeholder="Filter titles…" aria-label="Filter titles">
+        <select id="media-type" aria-label="Media type">
+          <option value="all">Movies + TV</option>
+          <option value="movie">Movies</option>
+          <option value="tv">TV</option>
+        </select>
+        <select id="min-rating" aria-label="Minimum IMDb rating">
+          <option value="0">Any rating</option>
+          <option value="6">IMDb ≥ 6.0</option>
+          <option value="7">IMDb ≥ 7.0</option>
+          <option value="7.5">IMDb ≥ 7.5</option>
+          <option value="8">IMDb ≥ 8.0</option>
+          <option value="8.5">IMDb ≥ 8.5</option>
+        </select>
+        <select id="min-votes" aria-label="Minimum IMDb votes">
+          <option value="0">Any votes</option>
+          <option value="100">≥ 100 votes</option>
+          <option value="1000">≥ 1,000 votes</option>
+          <option value="10000">≥ 10,000 votes</option>
+          <option value="100000">≥ 100,000 votes</option>
+        </select>
+        <span class="meta" id="count"></span>
+      </div>
+      <div class="toolbar"><div class="chips" id="services"></div></div>
+      <div class="meta" id="generated"></div>
+      <div class="table-wrap"><div id="body"></div></div>
+      <div class="foot">
+        <span id="showing"></span>
+        <button type="button" id="more">Show more</button>
+      </div>
+      <div class="lightbox" id="lightbox" role="dialog" aria-label="Poster">
+        <img id="lightbox-img" alt="">
+      </div>
+      <slot name="footer"></slot>
+    `;
+    this.shadowRoot.appendChild(wrap);
+
+    const resetPage = () => { this.#shown = this.#pageSize(); };
+    this.shadowRoot.getElementById('q').addEventListener('input', (e) => {
+      this.#query = e.target.value;
+      resetPage();
+      this.#renderTable();
+    });
+    this.shadowRoot.getElementById('media-type').addEventListener('change', (e) => {
+      this.#mediaType = e.target.value;
+      resetPage();
+      this.#renderTable();
+    });
+    this.shadowRoot.getElementById('min-rating').addEventListener('change', (e) => {
+      this.#minRating = parseFloat(e.target.value) || 0;
+      resetPage();
+      this.#renderTable();
+    });
+    this.shadowRoot.getElementById('min-votes').addEventListener('change', (e) => {
+      this.#minVotes = parseInt(e.target.value, 10) || 0;
+      resetPage();
+      this.#renderTable();
+    });
+    this.shadowRoot.getElementById('more').addEventListener('click', () => {
+      this.#shown += this.#pageSize();
+      this.#renderTable();
+    });
+
+    const lightbox = this.shadowRoot.getElementById('lightbox');
+    lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+    this.shadowRoot.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+  }
+
+  #zoom(src) {
+    const lightbox = this.shadowRoot.getElementById('lightbox');
+    this.shadowRoot.getElementById('lightbox-img').src = src;
+    lightbox.classList.add('open');
+  }
+
+  #showStatus(msg) {
+    const body = this.shadowRoot.getElementById('body');
+    if (body) body.innerHTML = `<div class="status">${this.#esc(msg)}</div>`;
+  }
+
+  #esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  #render() {
+    const feed = this.#feed;
+    const gen = this.shadowRoot.getElementById('generated');
+    const parts = [];
+    if (feed.generated) {
+      const d = new Date(feed.generated);
+      parts.push(`Catalog checked ${Number.isNaN(d.getTime()) ? feed.generated : d.toLocaleString()}.`);
+    }
+    if (feed.region) parts.push(`Region: ${feed.region}.`);
+    if (feed.sample) parts.push('SAMPLE DATA — not a live catalog.');
+    gen.textContent = parts.join(' ');
+
+    // Service toggle chips: all on by default; click to toggle one off/on.
+    const chips = this.shadowRoot.getElementById('services');
+    chips.innerHTML = '';
+    for (const name of this.#serviceNames()) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = name;
+      b.setAttribute('aria-pressed', 'true');
+      b.addEventListener('click', () => {
+        if (!this.#enabledServices) {
+          this.#enabledServices = new Set(this.#serviceNames());
+        }
+        if (this.#enabledServices.has(name)) this.#enabledServices.delete(name);
+        else this.#enabledServices.add(name);
+        b.setAttribute('aria-pressed', String(this.#enabledServices.has(name)));
+        this.#shown = this.#pageSize();
+        this.#renderTable();
+      });
+      chips.appendChild(b);
+    }
+    this.#renderTable();
+  }
+
+  #sortIndicator(key) {
+    const i = this.#sortKeys.findIndex((s) => s.key === key);
+    if (i < 0) return '';
+    const arrow = this.#sortKeys[i].dir === 1 ? '▲' : '▼';
+    const prio = this.#sortKeys.length > 1
+      ? `<span class="sort-prio">${i + 1}</span>` : '';
+    return ` ${arrow}${prio}`;
+  }
+
+  #onHeaderSort(key, evt) {
+    const multi = !!(evt.ctrlKey || evt.metaKey);
+    const existing = this.#sortKeys.findIndex((s) => s.key === key);
+    if (!multi) {
+      if (existing === 0 && this.#sortKeys.length === 1) {
+        this.#sortKeys[0].dir *= -1;
+      } else {
+        // Ratings/years read best descending first; titles ascending.
+        this.#sortKeys = [{ key, dir: key === 'title' ? 1 : -1 }];
+      }
+    } else if (existing >= 0) {
+      this.#sortKeys[existing].dir *= -1;
+    } else {
+      this.#sortKeys.push({ key, dir: key === 'title' ? 1 : -1 });
+    }
+    this.#shown = this.#pageSize();
+    this.#renderTable();
+  }
+
+  #renderTable() {
+    const body = this.shadowRoot.getElementById('body');
+    const items = this.#visibleItems();
+    const total = (this.#feed.items || []).length;
+    this.shadowRoot.getElementById('count').textContent =
+      `${items.length.toLocaleString()} of ${total.toLocaleString()} titles`;
+
+    const slice = items.slice(0, this.#shown);
+    this.shadowRoot.getElementById('showing').textContent = items.length
+      ? `Showing ${slice.length.toLocaleString()} of ${items.length.toLocaleString()}`
+      : '';
+    this.shadowRoot.getElementById('more').style.display =
+      items.length > this.#shown ? '' : 'none';
+
+    if (!items.length) {
+      body.innerHTML = '<div class="status">No titles match the current filters.</div>';
+      return;
+    }
+
+    const th = (col) => col.sortable === false
+      ? `<th>${this.#esc(col.label)}</th>`
+      : `<th class="sortable" data-key="${col.key}" role="columnheader" tabindex="0" ` +
+        `title="Click to sort. Ctrl/Cmd+click adds to a multi-column sort.">` +
+        `${this.#esc(col.label)}${this.#sortIndicator(col.key)}</th>`;
+
+    const cellFor = (it, key) => {
+      if (key === 'imdb_rating') {
+        if (typeof it.imdb_rating !== 'number') return '<td class="rating">—</td>';
+        // 5.0 = red, 7.5 = yellow-green, 10 = green.
+        const hue = Math.round(Math.max(0, Math.min(120, (it.imdb_rating - 5) * 24)));
+        const votes = it.imdb_votes
+          ? `<span class="votes">${it.imdb_votes.toLocaleString()} votes</span>` : '';
+        return `<td class="rating" style="background:hsl(${hue},75%,88%)" ` +
+          `title="IMDb rating">${it.imdb_rating.toFixed(1)}${votes}</td>`;
+      }
+      if (key === 'title') {
+        const poster = it.poster
+          ? `<img loading="lazy" src="${this.#esc(it.poster)}" alt="" ` +
+            `data-full="${this.#esc(it.poster_full || it.poster)}">`
+          : `<span class="poster-placeholder" aria-hidden="true">` +
+            `${this.#esc((it.title || '?').trim().charAt(0).toUpperCase())}</span>`;
+        const label = this.#esc(it.title || '—');
+        const title = it.url
+          ? `<a href="${this.#esc(it.url)}" target="_blank" rel="noopener">${label}</a>`
+          : label;
+        const sub = [it.media_type === 'tv' ? 'TV' : 'Movie',
+          ...(it.genres || [])].filter(Boolean).join(' · ');
+        return `<td><div class="title-cell">${poster}<div>${title}` +
+          `<div class="sub">${this.#esc(sub)}</div></div></div></td>`;
+      }
+      if (key === 'year') {
+        return `<td>${typeof it.year === 'number' ? it.year : '—'}</td>`;
+      }
+      if (key === 'services') {
+        const badges = (it.services || [])
+          .map((s) => `<span class="badge">${this.#esc(s)}</span>`).join('');
+        return `<td>${badges || '—'}</td>`;
+      }
+      if (key === 'description') {
+        return `<td class="description">${this.#esc(it.description || '—')}</td>`;
+      }
+      return '<td>—</td>';
+    };
+
+    let html = '<table><thead><tr>';
+    for (const col of COLUMNS) html += th(col);
+    html += '</tr></thead><tbody>';
+    for (const it of slice) {
+      html += '<tr>';
+      for (const col of COLUMNS) html += cellFor(it, col.key);
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    body.innerHTML = html;
+
+    body.querySelectorAll('th.sortable').forEach((el) => {
+      const go = (evt) => this.#onHeaderSort(el.getAttribute('data-key'), evt || {});
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go({}); }
+      });
+    });
+    body.querySelectorAll('.title-cell img').forEach((img) => {
+      img.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.#zoom(img.getAttribute('data-full'));
+      });
+    });
+  }
+}
+
+customElements.define('streaming-catalog-table', StreamingCatalogTable);
