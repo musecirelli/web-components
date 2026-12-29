@@ -1,6 +1,16 @@
 {
  "archived": [
   {
+   "id": "H1cAgXzj8QAWm3od1z/aiQ==",
+   "number": "2078",
+   "title": "Downsizing Auction: 1511 Regency Woods Rd, #202: Henrico VA 23238 (Appraise Sell LLC)",
+   "ends": null,
+   "closed": "2026-12-29",
+   "lots": 250,
+   "file": "archive/auction-2078-ea30cc21.json.gz",
+   "archived_at": "2026-12-29T13:17:48+00:00"
+  },
+  {
    "id": "QbWa0BXg6DfkRy5P7DsK+w==",
    "number": "2077",
    "title": "Multi Seller Auction: 7700 Advantage Storage Dr: Chester VA 23831 (DIY Seller)",
