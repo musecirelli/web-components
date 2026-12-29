@@ -24,7 +24,7 @@ const feed = JSON.parse(readFileSync(
   new URL('./components/streaming-catalog-table/sample-feed.json', import.meta.url),
   'utf8'));
 
-function makeTable(attrs = {}) {
+function makeTable(attrs = { 'min-votes': '0' }) {
   document.body.innerHTML = '';
   const el = document.createElement('streaming-catalog-table');
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -56,6 +56,14 @@ console.log('Test 1: default sort is IMDb rating desc, unrated last');
   assert(t[t.length - 1].includes('Unrated Sample Title'), 'unrated last');
   assert(rows(el).length === feed.items.length,
     `all ${feed.items.length} sample rows rendered`);
+}
+
+console.log('Test 1b: default min-votes is 1000 (obscure 10.0 hidden)');
+{
+  const el = makeTable({});
+  const t = rows(el).map(titleOf);
+  assert(t[0].includes('Breaking Bad'), 'Breaking Bad first by default');
+  assert(!t.some((x) => x.includes('Obscure')), 'obscure 10.0 hidden by default');
 }
 
 console.log('Test 2: minimum-votes filter removes the obscure 10.0');

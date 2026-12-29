@@ -163,7 +163,10 @@ export class StreamingCatalogTable extends WebComponent {
     this.#tab = TABS.some((t) => t.key === this.getAttribute('tab'))
       ? this.getAttribute('tab') : 'all';
     this.#minRating = 0;
-    this.#minVotes = 0;
+    // Default >=1,000 votes: raw rating order otherwise tops out with
+    // obscure 10.0s backed by a handful of votes. min-votes="0" opts out.
+    const mv = parseInt(this.getAttribute('min-votes'), 10);
+    this.#minVotes = Number.isNaN(mv) ? 1000 : mv;
     this.#shown = this.#pageSize();
     this.#render();
   }
@@ -353,7 +356,7 @@ export class StreamingCatalogTable extends WebComponent {
         <select id="min-votes" aria-label="Minimum IMDb votes">
           <option value="0">Any votes</option>
           <option value="100">≥ 100 votes</option>
-          <option value="1000">≥ 1,000 votes</option>
+          <option value="1000" selected>≥ 1,000 votes</option>
           <option value="10000">≥ 10,000 votes</option>
           <option value="100000">≥ 100,000 votes</option>
         </select>

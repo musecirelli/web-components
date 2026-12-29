@@ -36,6 +36,7 @@ Usage:
 import argparse
 import csv
 import gzip
+import http.client
 import io
 import json
 import os
@@ -110,7 +111,8 @@ class TmdbClient:
                 retry_after = err.headers.get("Retry-After") if err.headers else None
                 delay = float(retry_after) if retry_after else 2 ** attempt
                 self.sleep(min(delay, 60))
-            except (urllib.error.URLError, TimeoutError):
+            except (urllib.error.URLError, TimeoutError, OSError,
+                    http.client.HTTPException):
                 if attempt == self.max_retries:
                     raise
                 self.sleep(min(2 ** attempt, 60))
